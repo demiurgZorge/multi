@@ -1,0 +1,87 @@
+[lm_studio1]
+base_url = "http://192.168.1.71:1234"
+
+[llm1]
+base_url = "http://192.168.1.71:8000/v1"  # vLLM OpenAI-compatible API
+model = "/model_path"
+max_tokens = 30000
+batch_size = 16
+
+[llm2]
+base_url = "http://192.168.1.71:1234/v1"  # LM-Studio OpenAI-compatible API
+model = "gad-gpt-5-chat-llama-3.1-8b-instruct-i1"
+max_tokens = 12000
+batch_size = 16
+
+[llm3]
+base_url = "http://192.168.1.71:1234/v1"  # LM-Studio OpenAI-compatible API
+model = "openai/gpt-oss-20b"
+max_tokens = 12000
+batch_size = 16
+
+[llm4]
+base_url = "http://192.168.1.71:1234/v1"  # LM-Studio OpenAI-compatible API
+model = "qwen/qwen3.5-9b"
+max_tokens = 22000
+batch_size = 16
+
+[llm6]
+base_url = "http://192.168.1.71:1234/v1"  # LM-Studio OpenAI-compatible API
+model = "qwen/qwen3.8-27b"
+max_tokens = 22000
+batch_size = 16
+
+[llm5]
+base_url = "http://192.168.1.71:1234/v1"  # LM-Studio OpenAI-compatible API
+model = "qwen/qwen3.5-9b"
+max_tokens = 22000
+batch_size = 16
+
+[embedding_llm1]
+base_url = "http://192.168.1.71:1234/v1"  # LM-Studio
+model = "text-embedding-nomic-embed-text-v1.5"
+
+[embedding_llm2]
+base_url = "http://192.168.1.71:1234/v1"  # LM-Studio
+model = "text-embedding-codebert-ollama"
+
+[embedding_llm3]
+base_url = "http://192.168.1.71:1234/v1"  # LM-Studio
+model = "giga-embeddings-0826-3b"
+
+[embedding_llm4]
+base_url = "http://192.168.1.71:8001/v1"  # LM-Studio
+model = "intfloat/multilingual-e5-large"
+
+[model_registry1]
+fast = "llm4"
+slow = "llm5"
+
+[memory]
+neo4j_uri = "bolt://localhost:7687"  # URI для Neo4j
+neo4j_user = "neo4j"
+neo4j_password = "12345678"  # Замените на реальный
+database = "graphiti"  # Имя базы
+gk_database = "entities"  # Имя базы
+embedding_db_url = "postgresql+psycopg2://agent:agent123@localhost:5422/agentdb"
+
+[toy_memory]
+neo4j_uri = "bolt://localhost:7687"  # URI для Neo4j
+neo4j_user = "neo4j"
+neo4j_password = "12345678"  # Замените на реальный
+database = "graphiti"  # Имя базы
+gk_database = "toy.gk"  # Имя базы
+embedding_db_url = "postgresql+psycopg2://agent:agent123@localhost:5422/agentdb"
+
+[tools]
+fs_root = "D:/garden/tmp"  # Ограниченная директория для FS
+git_repo = "D:/garden/lab/graphagent"  # Путь к Git-репозиторию
+python_env = "python3"  # Команда для запуска Python
+
+[mcp]
+base_url = "http://127.0.0.1:8000"
+sandbox_mode = true  # Включить sandbox для инструментов
+max_exec_time = 60  # Максимальное время выполнения (секунды)
+
+[artifacts]
+path = ".artifacts"
