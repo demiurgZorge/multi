@@ -32,10 +32,9 @@ class BranchTest(EyeTest):
     def prepare_graph(self, template, prompt, names, seed):
         g = super().prepare_graph(template, prompt, names, seed)
         g["92:111"]["inputs"].update(width=self.rw, height=self.rh)
-        if self.mode == "empty":
-            # Keep the negative ReferenceLatent and its original VAE connection.
-            clip = g["92:109"]["inputs"]["clip"]
-            g["92:86"] = dict(class_type="CLIPTextEncode", inputs=dict(clip=clip, text=""))
+        # Only the control deliberately restores the original zeroed branch.
+        if self.mode == "zero":
+            g["92:86"] = dict(class_type="ConditioningZeroOut", inputs=dict(conditioning=["92:109", 0]))
         return g
 
 

@@ -68,7 +68,7 @@
   },
   "92:103": {
     "inputs": {
-      "cfg": 1.7,
+      "cfg": 4.0,
       "model": [
         "92:107",
         0
@@ -343,14 +343,15 @@
   },
   "92:86": {
     "inputs": {
-      "conditioning": [
-        "92:109",
+      "text": "",
+      "clip": [
+        "92:108",
         0
       ]
     },
-    "class_type": "ConditioningZeroOut",
+    "class_type": "CLIPTextEncode",
     "_meta": {
-      "title": "Обнуление кондиционирования",
+      "title": "CLIP Text Encode (Empty Negative)",
       "cnr_id": "comfy-core",
       "ver": "0.8.2"
     }
