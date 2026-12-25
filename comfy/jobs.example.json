@@ -1,0 +1,4 @@
+[
+  {"prompt": "Use reference_image1 for the character. Three-quarter portrait in morning light.", "refs": ["hero.webp"], "seed": 42},
+  {"prompt": "Use reference_image1 for the character and reference_image2 for the room. Show the character standing beside the window.", "refs": ["hero.webp", "room.webp"], "seed": 43}
+]
