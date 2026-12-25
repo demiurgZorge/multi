@@ -1,4 +1,4 @@
-"""Межзвёздное кино. Запуск из comfy, Python 3.9+.
+"""Межзвёздное кино. Одна строка — один кадр. Запуск из comfy, Python 3.9+.
 python poem_frames.py --url http://192.168.1.71:8188
 python poem_frames.py --mode both --only 2 7 9 --steps 5 --url http://192.168.1.71:8188
 python poem_frames.py --dry-run
@@ -19,14 +19,21 @@ LABELS = {"image": "Метафора", "verse": "Стихи"}
 
 
 def read_poem():
-    blocks = (ROOT/"poem_frames.md").read_text(encoding="utf-8-sig").split("\n## ")[1:]
-    if len(blocks) != 11:
-        raise ValueError("В poem_frames.md ожидаются 11 строф")
-    for i, block in enumerate(blocks, 1):
-        title, verse, note, image = block.strip().split("\n\n")
-        if not title.startswith(f"{i:02} "):
-            raise ValueError(f"Проверьте номер строфы {i}")
-        yield dict(number=i, title=title, verse=verse.replace("  \n", "\n"), note=note, image=image)
+    count = 0
+    section = ""
+    for line in (ROOT/"poem_frames.md").read_text(encoding="utf-8-sig").splitlines():
+        if line.startswith("## "):
+            section = line[3:]
+        if not line.partition("|")[0].strip().isdigit():
+            continue
+        number, original, verse, image = (part.strip() for part in line.split("|"))
+        count += 1
+        if int(number) != count or not all((original, verse, image, section)):
+            raise ValueError(f"Проверьте строку {count} в poem_frames.md")
+        yield dict(number=count, title=f"{count:02} · {original}", original=original,
+                   section=section, verse=verse, image=image)
+    if count != 84:
+        raise ValueError(f"Вместо 84 строк в poem_frames.md найдено {count}")
 
 
 class Print(Comfy):
@@ -60,9 +67,9 @@ details{max-width:540px;font:15px/1.55 system-ui;margin:8px 0}</style>
         page.append(f'<section><h2>{escape(s["title"])}</h2><main><aside>')
         for j in group:
             if "file" in j:
-                page.append(f'<figure><img src="{j["file"]}" alt="{i}"><figcaption>{LABELS[j["mode"]]}</figcaption></figure>')
+                page.append(f'<figure><img loading="lazy" src="{j["file"]}" alt="{i}"><figcaption>{LABELS[j["mode"]]}</figcaption></figure>')
         page.append(f'</aside><article><p lang="en">{escape(s["verse"])}</p>'
-                    f'<details><summary>Замысел</summary>{escape(s["note"])}</details>')
+                    f'<small>{escape(s["section"])}</small>')
         for j in group:
             page.append(f'<details><summary>Промпт · {LABELS[j["mode"]]}</summary>{escape(j["prompt"])}</details>')
         page.append('</article></main></section>')
@@ -76,7 +83,7 @@ def main():
     p.add_argument("--seed", type=int, default=2040)
     p.add_argument("--mode", choices=["image", "verse", "both"], default="image",
                    help="image — метафоры, verse — английские стихи, both — сравнение")
-    p.add_argument("--only", type=int, nargs="+", choices=range(1,12))
+    p.add_argument("--only", type=int, nargs="+", choices=range(1,85))
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
     if args.steps < 1 or not 0 <= args.seed < 2**64:
@@ -86,13 +93,13 @@ def main():
     template = json.loads(client.workflow.read_text(encoding="utf-8-sig"))
     modes = list(LABELS) if args.mode=="both" else [args.mode]
     jobs = []
-    for stanza in read_poem():
-        if args.only and stanza["number"] not in args.only:
+    for line in read_poem():
+        if args.only and line["number"] not in args.only:
             continue
         for mode in modes:
-            text = stanza[mode] + STYLE
+            text = line[mode] + STYLE
             client.prepare_graph(template, text, [], args.seed)
-            jobs.append(dict(stanza, mode=mode, prompt=text, seed=args.seed, steps=args.steps))
+            jobs.append(dict(line, mode=mode, prompt=text, seed=args.seed, steps=args.steps))
     if args.dry_run:
         print(json.dumps(jobs, indent=2, ensure_ascii=False))
         return
@@ -100,6 +107,7 @@ def main():
     out.mkdir(parents=True)
     print(out/"index.html", flush=True)
     (out/"plan.json").write_text(json.dumps(jobs, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Всего кадров: {len(jobs)}", flush=True)
     for k, j in enumerate(jobs, 1):
         print(f"{k}/{len(jobs)} · {j['title']} · {LABELS[j['mode']]}", flush=True)
         src = Path(client.generate(j["prompt"], [], args.seed, out)[0])
