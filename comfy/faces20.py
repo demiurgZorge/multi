@@ -61,10 +61,10 @@ FACES = [
 ]
 
 
-def portrait(age, features):
+def portrait(age, features, expression="neutral resting expression"):
     return (f"Realistic unretouched casting photograph of one fictional {age}-year-old adult woman "
             f"of Slavic appearance. {features} Straight-on head and shoulders, full head centered, "
-            "eyes looking directly into the lens, neutral resting expression. Hair pulled back behind "
+            f"eyes looking directly into the lens, {expression}. Hair pulled back behind "
             "both ears, forehead visible. Plain charcoal crew-neck shirt, bare face without cosmetics, "
             "natural skin pores. Soft diffuse frontal daylight, neutral light gray backdrop, "
             "eye-level 85mm portrait lens. A single candid individual, no text or accessories.")
@@ -79,17 +79,17 @@ class Portraits(Comfy):
         return graph
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(faces=FACES, make_prompt=portrait, series="faces20", title="Кастинг · портреты", description=__doc__, argv=None):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--url", default=URL)
     parser.add_argument("--steps", type=int, default=12)
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=1024)
     parser.add_argument("--seed", type=int, default=2040, help="Seed первого портрета")
     parser.add_argument("--same-seed", action="store_true", help="Один seed на все лица для контроля")
-    parser.add_argument("--only", nargs="+", type=int, choices=range(1, len(FACES)+1))
+    parser.add_argument("--only", nargs="+", type=int, choices=range(1, len(faces)+1))
     parser.add_argument("--dry-run", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.steps < 1 or any(n < 32 or n % 32 for n in (args.width,args.height)):
         parser.error("Шагов минимум 1, размеры должны быть положительными и кратными 32")
     client = Portraits(args.url)
@@ -97,9 +97,9 @@ def main():
     template = json.loads(client.workflow.read_text(encoding="utf-8-sig"))
     cfg = template["92:103"]["inputs"]["cfg"]
     jobs = []
-    for i in sorted(set(args.only or range(1, len(FACES)+1))):
-        age, note, features = FACES[i-1]
-        prompt = portrait(age, features)
+    for i in sorted(set(args.only or range(1, len(faces)+1))):
+        age, note, details = faces[i-1]
+        prompt = make_prompt(age, details)
         seed = args.seed if args.same_seed else args.seed+i-1
         client.prepare_graph(template, prompt, [], seed)
         jobs.append((i, age, note, prompt, seed))
@@ -107,7 +107,7 @@ def main():
             print(f"{i:02} · seed {seed} · {note}\n{prompt}\n")
     if args.dry_run:
         return
-    out = ROOT/"results"/datetime.now().strftime("faces20_%Y%m%d_%H%M%S_%f")
+    out = ROOT/"results"/datetime.now().strftime(f"{series}_%Y%m%d_%H%M%S_%f")
     out.mkdir(parents=True)
     print(out, flush=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s",
@@ -124,7 +124,7 @@ def main():
 <style>body{{background:#18191c;color:#f4f1ea;font:16px system-ui;margin:3%}}main{{display:grid;gap:24px 12px;grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:900px){{main{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}
 img{{display:block;width:100%}}#mono:checked~main img{{filter:grayscale(1)}}summary,label{{color:#ffce89;cursor:pointer}}p{{line-height:1.4}}details{{font-size:14px}}</style>
-<h1>Кастинг · портреты</h1><p>{info}</p><input type="checkbox" id="mono"><label for="mono">Сравнить без цвета</label><hr><main>""")
+<h1>{escape(title)}</h1><p>{info}</p><input type="checkbox" id="mono"><label for="mono">Сравнить без цвета</label><hr><main>""")
             page.flush()
             for i, age, note, prompt, seed in jobs:
                 logging.info("%02d · %s",i,note)
