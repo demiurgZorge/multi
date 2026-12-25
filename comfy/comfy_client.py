@@ -56,6 +56,8 @@ def build_graph(template, prompt, names, seed):
 
 
 class Comfy:
+    prepare_graph = staticmethod(build_graph)
+
     def __init__(self, url=URL, workflow=TEMPLATE):
         self.url = url.rstrip("/")
         self.workflow = Path(workflow)
@@ -103,7 +105,7 @@ class Comfy:
         log.info("Старт | seed=%d | референсов=%d", seed, len(refs))
         names = [self.upload(p) for p in refs]
         prepared = time.perf_counter()
-        graph = build_graph(template, prompt, names, seed)
+        graph = self.prepare_graph(template, prompt, names, seed)
         pid = self.request("/prompt", json.dumps({"prompt": graph}).encode())["prompt_id"]
         submitted = time.perf_counter()
         print(f"prompt_id={pid} seed={seed}", flush=True)
