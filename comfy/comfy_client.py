@@ -9,6 +9,7 @@ jobs.json — массив объектов [{"prompt":"A forest","refs":[],"see
 import argparse
 import hashlib
 import json
+import logging
 import mimetypes
 import secrets
 import time
@@ -18,6 +19,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 
+log = logging.getLogger(__name__)
 TEMPLATE = Path(__file__).with_name("image_flux2_klein_image_edit_4b_distilled1.json")
 URL = "http://127.0.0.1:8188"
 
@@ -86,19 +88,34 @@ class Comfy:
         return remote
 
     def generate(self, prompt, refs=(), seed=None, out=None, timeout=1800):
+        started = time.perf_counter()
+        try:
+            return self._generate(prompt, refs, seed, out, timeout, started)
+        except Exception as exc:
+            log.error("Сбой через %.2f с — %s", time.perf_counter() - started, exc)
+            raise
+
+    def _generate(self, prompt, refs, seed, out, timeout, started):
         template = json.loads(self.workflow.read_text(encoding="utf-8-sig"))
         seed = secrets.randbits(48) if seed is None else seed
         if not isinstance(refs, (list, tuple)):
             raise ValueError("refs должен быть списком путей")
-        graph = build_graph(template, prompt, [self.upload(p) for p in refs], seed)
+        log.info("Старт | seed=%d | референсов=%d", seed, len(refs))
+        names = [self.upload(p) for p in refs]
+        prepared = time.perf_counter()
+        graph = build_graph(template, prompt, names, seed)
         pid = self.request("/prompt", json.dumps({"prompt": graph}).encode())["prompt_id"]
+        submitted = time.perf_counter()
         print(f"prompt_id={pid} seed={seed}", flush=True)
+        log.info("prompt_id=%s | подготовка и референсы %.2f с | граф и отправка %.2f с",
+                 pid, prepared - started, submitted - prepared)
         end = time.monotonic() + timeout
         while time.monotonic() < end:
             record = self.request("/history/" + pid).get(pid)
             if not record:
                 time.sleep(1)
                 continue
+            ready = time.perf_counter()
             status = record.get("status", {})
             if status.get("status_str") == "error":
                 raise RuntimeError(str(status.get("messages"))[-1800:])
@@ -115,6 +132,20 @@ class Comfy:
                     results.append(str(dest))
                 else:
                     results.append(self.url + link)
+            finished = time.perf_counter()
+            # Сервер передаёт время событий в миллисекундах. Не смешиваем часы двух ПК.
+            stamps = {}
+            for event in status.get("messages") or ():
+                if isinstance(event, (list, tuple)) and len(event) == 2 and isinstance(event[1], dict):
+                    stamp = event[1].get("timestamp")
+                    if isinstance(stamp, (int, float)):
+                        stamps[event[0]] = stamp
+            first = stamps.get("execution_start")
+            last = stamps.get("execution_success")
+            if first is not None and last is not None and last >= first:
+                log.info("Выполнение в ComfyUI %.3f с (входит в ожидание)", (last - first) / 1000)
+            log.info("Ожидание с очередью и опросом %.2f с | получение и запись %.2f с | ИТОГО %.2f с",
+                     ready - submitted, finished - ready, finished - started)
             return results
         raise TimeoutError(f"Истекло время ожидания. Задание {pid} не отменено.")
 
@@ -124,6 +155,7 @@ def main():
     parser.add_argument("--url", default=URL)
     parser.add_argument("--workflow", type=Path, default=TEMPLATE)
     parser.add_argument("--out")
+    parser.add_argument("--log", type=Path, help="Дописывать журнал времени в файл UTF-8")
     parser.add_argument("--seed", type=int)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--check", action="store_true")
@@ -131,6 +163,11 @@ def main():
     group.add_argument("--prompt")
     parser.add_argument("refs", nargs="*")
     args = parser.parse_args()
+    handlers = [logging.StreamHandler()]
+    if args.log:
+        args.log.parent.mkdir(parents=True, exist_ok=True)
+        handlers.append(logging.FileHandler(args.log, encoding="utf-8"))
+    logging.basicConfig(level=logging.INFO, handlers=handlers, format="%(asctime)s | %(message)s")
     client = Comfy(args.url, args.workflow)
     if args.check:
         print("ComfyUI OK", client.request("/system_stats").get("system", {}).get("comfyui_version", ""))
