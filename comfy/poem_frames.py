@@ -50,7 +50,7 @@ class Print(Comfy):
         return g
 
 
-def gallery(folder, jobs, steps):
+def gallery(folder, jobs, steps, title="Межзвёздное кино"):
     page = ['''<!doctype html><html lang="ru"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Межзвёздное кино</title>
 <style>body{background:#101e30;color:#f6edda;margin:4vw auto;padding:0 4vw;max-width:1160px}
@@ -61,6 +61,7 @@ p{white-space:pre-line;font:18px/1.45 Georgia,serif;margin:0 0 1em}
 figcaption,summary,header{color:#edb874;font:15px/2 system-ui}summary{cursor:pointer}
 details{max-width:540px;font:15px/1.55 system-ui;margin:8px 0}</style>
 <h1>Межзвёздное кино</h1>''', f'<header>300 × 400 · {steps} шаг. · seed {jobs[0]["seed"]}</header>']
+    page[0] = page[0].replace("Межзвёздное кино", escape(title))
     for i in sorted({j["number"] for j in jobs}):
         group = [j for j in jobs if j["number"] == i]
         s = group[0]
