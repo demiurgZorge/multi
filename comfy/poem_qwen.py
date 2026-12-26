@@ -16,6 +16,9 @@ from urllib.error import HTTPError, URLError
 from poem_frames import Print, STYLE, gallery
 
 ROOT = Path(__file__).resolve().parent
+# Same LM Studio endpoint and model as select_qwen.py.
+LM_URL = "http://192.168.1.71:1234/v1"
+LM_MODEL = "qwen/qwen3.5-9b"
 # Авторские задания художнику, а не классификация литературоведа.
 METHODS = [
     ("Микроскопическая деталь", "Замени общее событие одной зримой мелочью, выдающей случившееся. Увеличь её так, чтобы зрителю стала видна фактура."),
@@ -65,6 +68,8 @@ def messages(rows, i):
 def api(base, route, data=None, *, probe=False):
     headers = {"Content-Type":"application/json"}
     key = os.getenv("QWEN_API_KEY")
+    if base.rstrip("/") == LM_URL:
+        key = os.getenv("LM_API_TOKEN") or key
     if key and not probe:
         headers["Authorization"] = "Bearer " + key
     body = json.dumps(data, ensure_ascii=False).encode() if data else None
@@ -97,7 +102,7 @@ def discover(requested, model=None):
     # Only query known endpoints. Never forward the poem or an API key while probing.
     bases = [] if requested == "auto" else [requested.rstrip("/")]
     bases.extend(["http://127.0.0.1:1234/v1", "http://127.0.0.1:8005/v1",
-                  "http://192.168.1.71:1234/v1"])
+                  LM_URL])
     matches = []
     for base in dict.fromkeys(bases):
         try:
@@ -173,7 +178,7 @@ def run(a):
                 raise ValueError("Нужен один доступный сервер с Qwen. Укажите --llm и --model явно.")
             a.llm, model = matches[0]
         print(f"Сервер Qwen · {a.llm}", flush=True)
-        model = model or detect(a.llm)
+        model = model or (LM_MODEL if a.llm.rstrip("/") == LM_URL else detect(a.llm))
         state["model"] = model
         print(f"1/2 · Qwen · {model}", flush=True)
         for i in pending:
@@ -206,7 +211,7 @@ def run(a):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("source", type=Path, nargs="?")
-    p.add_argument("--llm", default=os.getenv("QWEN_BASE_URL","http://127.0.0.1:1234/v1"))
+    p.add_argument("--llm", default=os.getenv("QWEN_BASE_URL") or LM_URL)
     p.add_argument("--check-llm", action="store_true", help="Проверить адреса без отправки текста")
     p.add_argument("--model", default=None)
     p.add_argument("--url", default="http://192.168.1.71:8188")

@@ -9,6 +9,21 @@ import poem_qwen as q
 
 
 class TestPoem(unittest.TestCase):
+    def test_select_qwen_defaults(self):
+        import io
+        response = {"choices":[{"message":{"content":"A dark river bends around the small golden island at dusk."}}]}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(q, "ROOT", Path(tmp)), \
+             patch.dict(q.os.environ, {"LM_API_TOKEN":"test-token"}, clear=True), \
+             patch.object(q, "urlopen", return_value=io.BytesIO(json.dumps(response).encode())) as send, \
+             patch("sys.argv", ["poem_qwen.py", "--prompts-only"]):
+            (Path(tmp)/"poem.txt").write_text("Закат", encoding="utf-8")
+            q.main()
+            send.assert_called_once()
+            req = send.call_args.args[0]
+            self.assertEqual(req.full_url, "http://192.168.1.71:1234/v1/chat/completions")
+            self.assertEqual(req.get_header("Authorization"), "Bearer test-token")
+            self.assertEqual(json.loads(req.data)["model"], "qwen/qwen3.5-9b")
+
     def test_discovery(self):
         with patch.object(q, "api", side_effect=[RuntimeError("refused"),
                 {"data":[{"id":"qwen3"}]}, {"data":[]}]) as api:
