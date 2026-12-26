@@ -9,6 +9,17 @@ import poem_qwen as q
 
 
 class TestPoem(unittest.TestCase):
+    def test_discovery(self):
+        with patch.object(q, "api", side_effect=[RuntimeError("refused"),
+                {"data":[{"id":"qwen3"}]}, {"data":[]}]) as api:
+            self.assertEqual(q.discover("auto"), [("http://127.0.0.1:8005/v1","qwen3")])
+            self.assertTrue(all(c.kwargs["probe"] for c in api.call_args_list))
+
+    def test_refused(self):
+        with patch.object(q, "urlopen", side_effect=q.URLError("WinError 10061")):
+            with self.assertRaisesRegex(RuntimeError, "1234/v1/models"):
+                q.detect("http://127.0.0.1:1234/v1")
+
     def test_sequence(self):
         rows = q.plan(q.ROOT/"poem.txt")
         self.assertEqual(len(rows), 84)

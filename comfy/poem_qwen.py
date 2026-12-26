@@ -11,7 +11,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from urllib.request import Request, urlopen
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 from poem_frames import Print, STYLE, gallery
 
@@ -62,27 +62,55 @@ def messages(rows, i):
             {"role":"user", "content":json.dumps(data, ensure_ascii=False)+"\n/no_think"}]
 
 
-def api(base, route, data=None):
+def api(base, route, data=None, *, probe=False):
     headers = {"Content-Type":"application/json"}
     key = os.getenv("QWEN_API_KEY")
-    if key:
+    if key and not probe:
         headers["Authorization"] = "Bearer " + key
     body = json.dumps(data, ensure_ascii=False).encode() if data else None
     req = Request(base.rstrip("/") + route, data=body, headers=headers)
     try:
-        with urlopen(req, timeout=300) as r:
+        with urlopen(req, timeout=4 if probe else 300) as r:
             return json.load(r)
     except HTTPError as e:
-        raise RuntimeError(f"Qwen HTTP {e.code} {e.read(800).decode(errors='replace')}") from e
+        raise RuntimeError(f"Qwen {req.full_url} HTTP {e.code} {e.read(800).decode(errors='replace')}") from e
+    except (URLError, TimeoutError, ConnectionError) as e:
+        raise RuntimeError(
+            f"Нет соединения с Qwen по адресу {req.full_url} ({e}). "
+            "Проверьте запуск API-сервера и --llm. Для поиска запустите python poem_qwen.py --check-llm"
+        ) from e
 
 
-def detect(base):
-    ids = [m["id"] for m in api(base, "/models")["data"]]
+def choose(ids):
     choices = [s for s in ids if "qwen" in s.lower() and
                not any(x in s.lower() for x in ("embed","rerank","image","flux"))]
     if len(choices) != 1:
         raise ValueError("Укажите --model с идентификатором Qwen. Доступны " + ", ".join(ids))
     return choices[0]
+
+
+def detect(base):
+    return choose([m["id"] for m in api(base, "/models")["data"]])
+
+
+def discover(requested, model=None):
+    # Only query known endpoints. Never forward the poem or an API key while probing.
+    bases = [] if requested == "auto" else [requested.rstrip("/")]
+    bases.extend(["http://127.0.0.1:1234/v1", "http://127.0.0.1:8005/v1",
+                  "http://192.168.1.71:1234/v1"])
+    matches = []
+    for base in dict.fromkeys(bases):
+        try:
+            ids = [m["id"] for m in api(base, "/models", probe=True)["data"]]
+            print(f"{base} · {', '.join(ids) or 'список моделей пуст'}", flush=True)
+            if model:
+                if model in ids:
+                    matches.append((base, model))
+            else:
+                matches.append((base, choose(ids)))
+        except (ValueError, RuntimeError, OSError, KeyError, TypeError) as exc:
+            print(f"{base} · {exc}", flush=True)
+    return matches
 
 
 def describe(base, model, rows, i):
@@ -136,7 +164,16 @@ def run(a):
             raise ValueError("План не завершён. Запустите --resume без --render-only")
         if a.model and state["model"] and a.model != state["model"] and len(pending)<len(rows):
             raise ValueError("В этом плане уже есть промпты другой модели")
-        model = a.model or state["model"] or detect(a.llm)
+        model = a.model or state["model"]
+        if a.llm == "auto":
+            if os.getenv("QWEN_API_KEY"):
+                raise ValueError("При использовании QWEN_API_KEY укажите конкретный --llm")
+            matches = discover("auto", model)
+            if len(matches) != 1:
+                raise ValueError("Нужен один доступный сервер с Qwen. Укажите --llm и --model явно.")
+            a.llm, model = matches[0]
+        print(f"Сервер Qwen · {a.llm}", flush=True)
+        model = model or detect(a.llm)
         state["model"] = model
         print(f"1/2 · Qwen · {model}", flush=True)
         for i in pending:
@@ -170,6 +207,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("source", type=Path, nargs="?")
     p.add_argument("--llm", default=os.getenv("QWEN_BASE_URL","http://127.0.0.1:1234/v1"))
+    p.add_argument("--check-llm", action="store_true", help="Проверить адреса без отправки текста")
     p.add_argument("--model", default=None)
     p.add_argument("--url", default="http://192.168.1.71:8188")
     p.add_argument("--steps", type=int)
@@ -179,6 +217,10 @@ def main():
     mode.add_argument("--prompts-only", action="store_true")
     mode.add_argument("--render-only", action="store_true")
     a = p.parse_args()
+    if a.check_llm:
+        for base, model in discover(a.llm, a.model):
+            print(f'--llm {base} --model "{model}"')
+        return
     if a.render_only and not a.resume:
         p.error("--render-only требует --resume ПАПКА")
     if a.resume and any(x is not None for x in (a.source,a.steps,a.seed)):
