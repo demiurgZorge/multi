@@ -159,6 +159,31 @@ def pose(k,u0,p):
 I=Q()
 def local(name,q):
     return rest[name].inverted()@q@rest[name]
+def finger_rotations(side,digit,angle):
+    """Return rest-space joint deltas for a mirrored MICA hand."""
+    hand=B['hand'+side]
+    forward=(hand.tail_local-hand.head_local).normalized()
+    across=(B['little.01'+side].head_local-B['index.01'+side].head_local).normalized()
+    # Across points towards the little finger. Flexion closes towards the palm.
+    axis=across if side=='.L' else -across
+    if digit!='thumb':
+        return [Q(axis,rad(angle*factor)) for factor in (.87,1,.72)]
+
+    # Oppose the thumb across the palm, then bend its two distal joints.
+    palm=axis.cross(forward).normalized()
+    amount=min(angle/58,1)
+    thumb=B['thumb.01'+side]
+    straight=thumb.tail_local-thumb.head_local
+    previous=Q()
+    joints=[]
+    for x,y,z in ((.03,.88,.47),(.74,.42,.52),(.92,-.12,.37)):
+        direction=x*across+y*palm+z*forward
+        target=I.slerp(straight.rotation_difference(direction),amount)
+        joints.append(previous.inverted()@target)
+        previous=target
+    return joints
+
+
 def overlay(k,p,u):
     a=p['angle'];phase=2*pi*p.get('reps',1)*u
     wave=sin(phase);pulse=(1-cos(phase))*.5
@@ -197,7 +222,7 @@ def overlay(k,p,u):
                 put('upper_arm'+s,upper);put('forearm'+s,upper.inverted()@fore)
                 if k=='stop_sign':put('hand'+s,X(-54))
             elif group=='wrist':
-                q={'wrist_flex':X(-a),'wrist_extend':X(a),
+                q={'wrist_flex':X(a),'wrist_extend':X(-a),
                    'wrist_turn':Q(B['hand'+s].tail_local-B['hand'+s].head_local,rad(j*a)),
                    'wrist_wave':Y(j*a*wave)}[k]
                 put('hand'+s,q)
@@ -207,8 +232,7 @@ def overlay(k,p,u):
                     if k=='tap':v=a*pulse if idx==0 else 0
                     if k=='point' and idx==0 or k=='victory' and idx<2 or k=='thumb_up' and idx==4:v=0
                     if k=='finger_roll':v=a*sin(pi*clip((u*p['reps']%1-idx*.09)/.64))**2
-                    for ph in (1,2,3):
-                        angle=v*(.46 if idx==4 else 1)*[.87,1,.72][ph-1]
-                        put(digit+'.0'+str(ph)+s,Q((.94,0,j*.34),rad(-angle)))
+                    for ph,q in enumerate(finger_rotations(s,digit,v),1):
+                        put(digit+'.0'+str(ph)+s,q)
     return out
 rad=radians

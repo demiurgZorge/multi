@@ -132,9 +132,12 @@ def preview_stage(doc,candidate):
                 pivot=track[0][0]
                 post=box('Hinge',(.065,.075,pivot.z+.36),(.07,.12,.16))
                 post.location=(pivot.x,pivot.y,(pivot.z+.36)*.5)
-                knob=box('Handle',(.055,.075,.055),(.94,.36,.06))
+                stem=box('Stem',(.026,HANDLE_Y,.026),(.16,.21,.24))
+                stem.parent=ob
+                stem.location=(width,HANDLE_Y/2,0)
+                knob=box('Handle',(2*HANDLE_RADIUS,)*3,(.94,.36,.06))
                 knob.parent=ob
-                knob.location.x=width
+                knob.location=(width,HANDLE_Y,0)
             else:
                 stand(track[0][0])
                 ob=box(key,(.12,.12,.12),(.97,.24,.03))

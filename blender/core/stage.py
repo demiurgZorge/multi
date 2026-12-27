@@ -135,6 +135,13 @@ def aim(frame,pose_data,side,point,weight,grip):
             rot[name]=rot.get(name,I).slerp(value,weight*grip)
 
 
+# The handle projects from the front of the panel. Place the knuckles
+# above the handle so the fingers wrap down its far side.
+HANDLE_Y = .065
+HANDLE_RADIUS = .023
+KNUCKLE_HEIGHT = HANDLE_RADIUS + .022
+
+
 def choreograph(jobs,tracks,objects,props,samples,size):
     owners={}
     contacts=[]
@@ -170,7 +177,7 @@ def choreograph(jobs,tracks,objects,props,samples,size):
             held=owners.get(obj)
             if op=='open':
                 angle+=radians(num(e.get('angle',60),-150,150,'angle'))*smooth((t-.2)/.6)
-                point=pos+Q((0,0,1),angle)@V((num(props[obj].get('width',.35),.15,2,'width'),0,0))
+                point=pos+Q((0,0,1),angle)@V((num(props[obj].get('width',.35),.15,2,'width'),HANDLE_Y,KNUCKLE_HEIGHT))
                 contact(k,s,point,smooth(5*t)*smooth(5*(1-t)))
                 objects[obj][f]=(pos,angle)
             elif op=='take':

@@ -11,6 +11,22 @@ for k in catalog:
     for f in range(plan['end']): m['sample'](plan,f)
     m['timeline'](plan)
 print('150 OK')
+# In the MICA bind pose the thumbs point inwards. The palm side is +Y
+# on both hands. Check actual posed bones in that frame, independent of wrist roll.
+m['bake']({'clips':[{'motion':'fist','params':{'side':'both'}}]})
+m['S'].frame_set(12)
+rig=m['R'].evaluated_get(bpy.context.evaluated_depsgraph_get())
+for side in ('.R','.L'):
+    hand=rig.pose.bones['hand'+side]
+    to_rest=hand.bone.matrix_local @ hand.matrix.inverted()
+    for digit in ('index','middle','ring','little','thumb'):
+        tip=rig.pose.bones[digit+'.03'+side]
+        shift=to_rest @ tip.tail-tip.bone.tail_local
+        assert shift.y>.025,(side,digit,shift)
+        if digit=='thumb':
+            assert shift.x*(1 if side=='.L' else -1)>.04,(side,shift)
+print('PASS: bilateral finger flexion and thumb opposition')
+
 for k,doc in m['docs'].items():
     plan=m['norm'](doc)
     print(k,plan['end'],len(plan.get('contacts',[])))
@@ -21,6 +37,11 @@ for k,doc in m['docs'].items():
         for f,actor,side,point in plan['contacts']:
             s.frame_set(f+1)
             rig=actors[actor].evaluated_get(bpy.context.evaluated_depsgraph_get())
+            if k=='door':
+                for digit in ('index','middle','ring','little'):
+                    tip=rig.matrix_world@rig.pose.bones[digit+'.03.R'].tail
+                    knuckle=rig.matrix_world@rig.pose.bones[digit+'.01.R'].head
+                    assert tip.z < knuckle.z-.035,(f,digit,tip,knuckle)
             actual=rig.matrix_world@rig.pose.bones['hand.'+side].tail
             assert (actual-point).length<.001,(k,f,actor,actual,point)
         print('verified',k,m['world_snapshot'](s)['props'])
