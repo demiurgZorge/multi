@@ -1,0 +1,63 @@
+{
+  "name": "hands",
+  "version": 1,
+  "fps": 16,
+  "clips": [
+    {
+      "motion": "breathe",
+      "start": 0,
+      "duration": 8,
+      "params": {
+        "reps": 3
+      }
+    },
+    {
+      "motion": "reach",
+      "start": 0,
+      "duration": 5,
+      "params": {
+        "side": "R"
+      }
+    },
+    {
+      "motion": "point",
+      "start": 0.6,
+      "duration": 2,
+      "params": {}
+    },
+    {
+      "motion": "fist",
+      "start": 2.6,
+      "duration": 1.8,
+      "params": {}
+    },
+    {
+      "motion": "wave",
+      "start": 1,
+      "duration": 4,
+      "params": {
+        "side": "L"
+      }
+    },
+    {
+      "motion": "finger_roll",
+      "start": 1,
+      "duration": 3,
+      "params": {
+        "side": "L"
+      }
+    },
+    {
+      "motion": "look_right",
+      "start": 2,
+      "duration": 3,
+      "params": {}
+    },
+    {
+      "motion": "bow",
+      "start": 5,
+      "duration": 3,
+      "params": {}
+    }
+  ]
+}

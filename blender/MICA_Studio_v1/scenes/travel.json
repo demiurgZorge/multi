@@ -1,0 +1,31 @@
+{
+  "name": "travel",
+  "version": 1,
+  "fps": 16,
+  "clips": [
+    {
+      "motion": "walk_go"
+    },
+    {
+      "motion": "squat"
+    },
+    {
+      "motion": "run_go"
+    },
+    {
+      "motion": "up"
+    },
+    {
+      "motion": "forward"
+    },
+    {
+      "motion": "right"
+    },
+    {
+      "motion": "left"
+    },
+    {
+      "motion": "back"
+    }
+  ]
+}

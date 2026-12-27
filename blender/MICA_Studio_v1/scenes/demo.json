@@ -1,0 +1,74 @@
+{
+  "name": "demo",
+  "version": 1,
+  "fps": 16,
+  "clips": [
+    {
+      "motion": "walk",
+      "start": 0,
+      "duration": 6,
+      "params": {
+        "steps": 10
+      }
+    },
+    {
+      "motion": "wave",
+      "start": 1,
+      "duration": 3,
+      "params": {
+        "side": "L",
+        "reps": 3
+      }
+    },
+    {
+      "motion": "look_right",
+      "start": 2,
+      "duration": 2.5,
+      "params": {}
+    },
+    {
+      "motion": "fist",
+      "start": 3,
+      "duration": 2,
+      "params": {
+        "side": "R"
+      }
+    },
+    {
+      "motion": "squat",
+      "start": 6,
+      "duration": 2,
+      "params": {}
+    },
+    {
+      "motion": "nod",
+      "start": 6.3,
+      "duration": 1.5,
+      "params": {}
+    },
+    {
+      "motion": "run",
+      "start": 8,
+      "duration": 2.5,
+      "params": {}
+    },
+    {
+      "motion": "left",
+      "start": 10.5,
+      "duration": 2,
+      "params": {}
+    },
+    {
+      "motion": "right",
+      "start": 12.5,
+      "duration": 2,
+      "params": {}
+    },
+    {
+      "motion": "up",
+      "start": 14.5,
+      "duration": 2,
+      "params": {}
+    }
+  ]
+}

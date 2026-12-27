@@ -57,7 +57,7 @@ class Figures(Comfy):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default=URL)
-    parser.add_argument("--steps", type=int, default=12)
+    parser.add_argument("--steps", type=int, default=30)
     parser.add_argument("--width", type=int, default=768)
     parser.add_argument("--height", type=int, default=1024)
     parser.add_argument("--seed", type=int, default=2040)

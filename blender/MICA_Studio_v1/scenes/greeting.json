@@ -1,0 +1,38 @@
+{
+  "name": "greeting",
+  "version": 1,
+  "fps": 16,
+  "clips": [
+    {
+      "motion": "walk_go",
+      "start": 0,
+      "duration": 8,
+      "params": {
+        "steps": 12,
+        "stride": 0.32
+      }
+    },
+    {
+      "motion": "wave",
+      "start": 2,
+      "duration": 3,
+      "params": {
+        "side": "L"
+      }
+    },
+    {
+      "motion": "look_right",
+      "start": 3,
+      "duration": 3,
+      "params": {}
+    },
+    {
+      "motion": "nod",
+      "start": 4,
+      "duration": 1.5,
+      "params": {
+        "reps": 1
+      }
+    }
+  ]
+}
