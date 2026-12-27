@@ -1,0 +1,48 @@
+# MICA Studio 2
+
+Композитор для MICA 01. Сцены описываются в JSON, а Blender создаёт обычные ключевые кадры. Работает локально, без pip и облачных сервисов.
+
+## Первый запуск
+
+1. Откройте [assets/MICA_01.blend](assets/MICA_01.blend) в Blender.
+2. В **Scripting → Text Editor → Open** выберите внешний [MICA_Studio.py](MICA_Studio.py) из этой папки. Оставьте все соседние каталоги на месте. Встроенный MICA_01.py в модели запускает сборку скелета, для просмотра он не нужен.
+3. Наведите мышь на текст и нажмите **Alt+P**. В 3D View откройте **N → MICA**. Выберите «Передача и диалог» и нажмите **Пробел**. Цифровой 0 переключает вид камеры.
+4. Кнопка «Исходный взмах» возвращает исходную сцену. Повторите Alt+P после перезапуска Blender или изменения кода.
+
+Групповая сцена создаётся для временного просмотра. Перед переключением сохраните важные правки в JSON или отдельном .blend через Save As. При переключении Studio удаляет свой предыдущий предпросмотр. Сохраните исходную модель отдельно.
+
+## Команды Windows
+
+В каталоге blender после Alt+P выполните любую команду.
+
+```powershell
+python MICA_Studio.py status
+python MICA_Studio.py motions
+python MICA_Studio.py hello mirror=true duration=3
+python MICA_Studio.py walk
+python MICA_Studio.py add wave side=L duration=2
+python MICA_Studio.py validate scenarios/exchange.json
+python MICA_Studio.py scene scenarios/exchange.json
+python MICA_Studio.py frame 80
+python MICA_Studio.py pose
+python MICA_Studio.py route
+python MICA_Studio.py original
+```
+
+Для собственного сценария скопируйте один из примеров и передайте его путь команде scene. В Blender можно выбрать текст MICA_exchange.json на панели MICA и нажать «Собрать из JSON». Тексты в .blend сохраняют свои правки. Дисковые примеры перечитываются при Alt+P.
+
+## Что посмотреть
+
+| Сценарий | Содержание |
+|---|---|
+| [exchange](scenarios/exchange.json) | Рукопожатие, реплики, захват кубика, передача и установка на подставку |
+| [route](scenarios/route.json) | Захват, перенос, обход колонны, приветствие свободной рукой и поворот |
+| [door](scenarios/door.json) | Поворот дверцы вокруг петли с удержанием ручки |
+| [duet](scenarios/duet.json) | Два робота идут на позиции, приседают и радуются вместе |
+| [demo](scenarios/demo.json), [greeting](scenarios/greeting.json), [hands](scenarios/hands.json), [blend](scenarios/blend.json), [travel](scenarios/travel.json) | Пять исходных примеров Studio 1 |
+
+## Библиотека
+
+150 движений включают 47 параметрических примитивов и 103 составных действия. Из них 26 бытовых, 26 жестов, 25 эмоциональных реакций и 26 спортивных. Команда catalog выдаёт описания, длительности, параметры, маски костей, исходные и конечные положения. Команда timeline показывает развёрнутые события текущего сценария.
+
+[Архитектура, JSON, HTTP, ограничения и тесты](docs/architecture.md)

@@ -1,0 +1,6 @@
+{
+  "version":2,"name":"door","duration":4,
+  "actors":{"A":{"at":[0,0]}},
+  "props":{"panel":{"kind":"door","at":[-0.54,-0.47,1.12],"width":0.34}},
+  "events":[{"actor":"A","action":"open","target":"panel","angle":55,"duration":3}]
+}

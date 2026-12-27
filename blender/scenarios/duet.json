@@ -1,0 +1,10 @@
+{
+  "version":2,"name":"duet","duration":9,
+  "actors":{"A":{"at":[-0.65,1.2]},"B":{"at":[0.65,1.2]}},
+  "events":[
+    {"actor":"A","action":"walk_to","to":[-0.65,0],"duration":3},
+    {"actor":"B","action":"walk_to","to":[0.65,0],"duration":3},
+    {"actor":"A","action":"together","target":"B","motion":"front_squat","start":3,"duration":3},
+    {"actor":"A","action":"together","target":"B","motion":"joy","start":6,"duration":2}
+  ]
+}

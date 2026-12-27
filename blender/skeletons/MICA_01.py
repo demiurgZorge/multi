@@ -183,3 +183,4 @@ print('Bones',len(bones),'Pieces',len(items))
 if bpy.app.background and '--' in sys.argv and sys.argv[-1]=='build':
  bpy.data.texts.load(os.path.abspath(__file__),internal=True)
  bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)),'MICA_01.blend'),check_existing=True)
+

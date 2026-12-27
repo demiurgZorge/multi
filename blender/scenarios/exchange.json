@@ -1,0 +1,13 @@
+{
+  "version":2, "name":"exchange", "duration":11,
+  "actors":{"A":{"at":[0,0]},"B":{"at":[0,-1],"yaw":180}},
+  "props":{"cube":{"at":[-0.25,-0.43,1.04]}},
+  "events":[
+    {"actor":"A","action":"handshake","target":"B","duration":2},
+    {"actor":"A","action":"say","target":"B","text":"Держи!","start":2,"duration":2},
+    {"actor":"A","action":"take","target":"cube","start":2,"duration":2},
+    {"actor":"A","action":"give","target":"cube","partner":"B","start":4,"duration":2},
+    {"actor":"B","action":"say","target":"A","text":"Спасибо!","start":6,"duration":2},
+    {"actor":"B","action":"place","target":"cube","to":[0.32,-0.61,1.03],"start":8,"duration":2}
+  ]
+}

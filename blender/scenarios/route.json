@@ -1,0 +1,10 @@
+{
+  "version":2, "name":"route", "fps":16, "duration":10,
+  "actors":{"Mica":{"at":[0,0],"clips":[{"motion":"hello","params":{"mirror":true},"start":1},{"motion":"look_left","start":4}]}},
+  "props":{"parcel":{"at":[-0.21,-0.46,1.05]}, "column":{"kind":"obstacle","at":[0,-1.6],"radius":0.3}, "marker":{"at":[0,-3.7,1]}},
+  "events":[
+    {"actor":"Mica","action":"take","target":"parcel","duration":1.5},
+    {"actor":"Mica","action":"carry","target":"marker","start":1.5,"duration":6},
+    {"actor":"Mica","action":"turn_to","target":"column","start":7.5,"duration":1.5}
+  ]
+}
