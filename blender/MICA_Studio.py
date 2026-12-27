@@ -19,7 +19,8 @@ def launch():
     if 'bpy' in sys.modules:
         modules += ['skeletons/rig', 'motions/primitives', 'motions/recipes',
                     'core/composer', 'core/navigation', 'core/stage',
-                    'blender/bake', 'blender/preview', 'blender/panel', 'api/server']
+                    'blender/bake', 'blender/preview', 'blender/panel', 'blender/cinema',
+                    'api/jobs', 'api/server']
     for module in modules:
         file = root / (module + '.py')
         exec(compile(file.read_text(encoding='utf8'), str(file), 'exec'), env)
@@ -32,6 +33,7 @@ def launch():
 
 runtime = launch()
 request = runtime['request']
+wait_job = runtime['wait_job']
 if __name__ == '__main__' and 'bpy' not in sys.modules:
     try:
         runtime['cli'](sys.argv[1:])

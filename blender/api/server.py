@@ -1,5 +1,6 @@
 class LocalMica:
     def __init__(self):
+        self.jobs=RenderJobs()
         self.playing=False
         self.clients={}
         self.server=socket.socket()
@@ -20,6 +21,7 @@ class LocalMica:
         bpy.app.timers.register(self.tickfn,first_interval=.01)
     def close(self,*args):
         self.quit=True
+        self.jobs.cancel()
         self.server.close()
         for c in list(self.clients):self.drop(c)
         if bpy.app.timers.is_registered(self.tickfn) and not args==('timer',):
@@ -49,6 +51,16 @@ class LocalMica:
         if headers.get('host') not in ('127.0.0.1:'+str(PORT),'localhost:'+str(PORT)) or 'origin' in headers or not secrets.compare_digest(headers.get('x-mica-key','').encode(),self.key.encode()):
             return 403,{'error':'Use local CLI or X-MICA-Key'}
         name=path[1:]
+        if name=='jobs' or name.startswith('jobs/'):return self.jobs.query(method,name)
+        if name in ('camera','lights','snapshot','render'):
+            if bpy.context.scene!=S or R.mode=='EDIT':return 409,{'error':'Use MICA scene in Object Mode'}
+            if method=='GET' and name=='camera':return 200,describe_camera()
+            if method=='GET' and name=='lights':return 200,describe_lights()
+            if method!='POST':return 405,{'error':'Expected POST'}
+            data=json.loads(body.decode('utf-8-sig') or '{}')
+            if name=='camera':return 200,update_camera(data)
+            if name=='lights':return 200,update_lights(data)
+            return self.jobs.submit(name,data)
         if method=='GET':
             if name=='status':return 200,self.status()
             if name=='motions':return 200,{k:x['description'] for k,x in spec.items()}
@@ -97,6 +109,7 @@ class LocalMica:
             self.close('timer')
             return None
     def poll(self):
+        self.jobs.poll()
         if self.quit:
             self.close('timer');return None
         if self.playing and not bpy.app.background and bpy.context.screen and bpy.context.screen.is_animation_playing:self.playing=False
@@ -111,7 +124,7 @@ class LocalMica:
             c.setblocking(False)
             self.clients[c]=[time.monotonic(),b'',None]
         for c,(at,data,out) in list(self.clients.items()):
-            if time.monotonic()-at>3:self.drop(c);continue
+            if time.monotonic()-at>(60 if out else 5):self.drop(c);continue
             try:
                 if out is None:
                     chunk=c.recv(8192)
@@ -131,7 +144,9 @@ class LocalMica:
                     except (ValueError,TypeError) as exc:code,obj=400,{'error':str(exc)}
                     except Exception as exc:code,obj=500,{'error':str(exc)}
                     payload=json.dumps(obj).encode()
-                    out=('HTTP/1.1 %d %s\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: %d\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n'%(code,'OK' if code==200 else 'Error',len(payload))).encode()+payload
+                    out=('HTTP/1.1 %d %s\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: %d\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n'%(code,'OK' if code==200 else 'Accepted' if code==202 else 'Error',len(payload))).encode()+payload
+                    out=memoryview(out)
+                    self.clients[c][0]=time.monotonic()
                     self.clients[c][2]=out
                 rest=out[c.send(out):]
                 if not rest:self.drop(c)
