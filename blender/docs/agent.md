@@ -85,3 +85,19 @@ python MICA_Studio.py wait ID
 Замените ID на идентификатор ответа. Команда render door заново собирает пример со стандартной камерой. Для записи уже настроенной сцены используйте render без имени.
 
 Для интеграционной проверки запустите tests/server.py согласно [инструкции](architecture.md). После READY во втором терминале выполните python -m tests.cinema. Тест использует настоящий фоновый Blender и завершает тестовый сервер.
+
+## Выбор устройства Cycles
+
+Оба запроса POST /render и /snapshot принимают поле device. Настройка применяется в отдельном процессе и сохраняет предпочтения интерактивного Blender без изменений.
+
+```powershell
+python MICA_Studio.py snapshot device=OPTIX width=400 height=300 samples=4
+python MICA_Studio.py jobs
+python MICA_Studio.py render device=OPTIX width=960 height=540 samples=16
+```
+
+Дождитесь завершения проверки перед запуском видео. В выводе jobs поле requested_device обозначает запрос, device и devices показывают выбранный режим и устройства после инициализации процесса. При ошибке смотрите state и error.
+
+По умолчанию AUTO ищет доступные устройства в порядке OPTIX, CUDA, HIP, METAL, ONEAPI. Если подходящей видеокарты нет, используется CPU с пояснением в device_note. Явный выбор GPU запрещает автоматическую замену процессором. Для NVIDIA попробуйте OPTIX, при недоступности проверьте CUDA. Для постоянного выбора задайте переменную окружения MICA_DEVICE до запуска Blender. Параметр отдельного задания имеет приоритет. Для сравнения на той же сцене укажите device=CPU.
+
+Для тестирования запустите tests/server.py и после READY выполните python -m tests.devices.

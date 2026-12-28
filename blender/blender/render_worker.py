@@ -2,6 +2,7 @@
 import bpy
 import json
 import sys
+import runpy
 from pathlib import Path
 
 folder=Path(sys.argv[-1])
@@ -10,6 +11,11 @@ scene=bpy.data.scenes[job['scene']]
 bpy.context.window.scene=scene
 render=scene.render
 render.engine='CYCLES'
+select_device=runpy.run_path(str(Path(__file__).with_name('cycles_device.py')))['select_device']
+selected=select_device(scene,bpy.context.preferences.addons['cycles'].preferences,job['requested_device'])
+temp=folder/'device.tmp'
+temp.write_text(json.dumps(selected),encoding='utf8')
+temp.replace(folder/'device.json')
 scene.cycles.samples=job['samples']
 scene.cycles.use_denoising=False
 # Preserve the source portrait framing when exporting stock MICA to landscape.
