@@ -339,13 +339,15 @@ def character():
 
 
 def set_character(name):
-    if name not in ('mica','waiter'):raise ValueError('Expected mica or waiter')
-    template=next((o for o in R.children if o.get('waiter_revision')==2),None)
-    if name=='waiter' and template is None:
-        template=make_waiter(R)
+    if name not in ('mica','waiter','cat'):raise ValueError('Expected mica, waiter or cat')
+    def matches(o):
+        return (name=='waiter' and o.get('waiter_revision')==2) or (name=='cat' and o.get('mica_cat'))
+    template=next((o for o in R.children if matches(o)),None)
+    if name!='mica' and template is None:
+        template=(make_waiter if name=='waiter' else make_cat)(R)
         source_scene.collection.objects.link(template)
     for scene,rig in [(source_scene,R)]+[(S,o) for o in S.objects if S!=source_scene and 'actor_id' in o]:
-        if rig!=R and name=='waiter' and not any(o.get('waiter_revision')==2 for o in rig.children):
+        if rig!=R and name!='mica' and not any(matches(o) for o in rig.children):
             copy=template.copy()
             copy.parent=rig
             copy.modifiers['MICA'].object=rig
@@ -353,9 +355,9 @@ def set_character(name):
             scene.collection.objects.link(copy)
         for obj in rig.children:
             if obj.type!='MESH':continue
-            if obj.get('mica_waiter'):
-                obj.hide_render=obj.hide_viewport=name!='waiter' or obj.get('waiter_revision')!=2
-            elif name=='waiter':
+            if obj.get('mica_waiter') or obj.get('mica_cat'):
+                obj.hide_render=obj.hide_viewport=not matches(obj)
+            elif name!='mica':
                 if 'mica_visibility' not in obj:obj['mica_visibility']=[int(obj.hide_render),int(obj.hide_viewport)]
                 obj.hide_render=obj.hide_viewport=True
             elif 'mica_visibility' in obj:
@@ -373,5 +375,5 @@ def waiter_shoulders(rig,contacts=()):
     # Translate in parent rest space. Keep the exact IK solution on prop hands.
     for j,s in sides:
         name='clavicle'+s
-        active=character()=='waiter' and s[-1] not in contacts
-        rig.pose.bones[name].location=rest[name].inverted()@V((.138*j if active else 0,0,0))
+        shift={'waiter':.138,'cat':.114}.get(character(),0) if s[-1] not in contacts else 0
+        rig.pose.bones[name].location=rest[name].inverted()@V((shift*j,0,0))

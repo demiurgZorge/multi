@@ -19,7 +19,7 @@ def launch():
     if 'bpy' in sys.modules:
         modules += ['skeletons/rig', 'motions/primitives', 'motions/recipes', 'motions/gait', 'motions/boxing',
                     'core/composer', 'core/navigation', 'core/stage',
-                    'characters/waiter', 'blender/bake', 'blender/preview', 'blender/gait_panel', 'blender/panel', 'blender/cinema',
+                    'characters/cat', 'characters/waiter', 'blender/bake', 'blender/preview', 'blender/gait_panel', 'blender/panel', 'blender/cinema',
                     'api/jobs', 'api/server']
     for module in modules:
         file = root / (module + '.py')

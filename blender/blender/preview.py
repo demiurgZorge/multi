@@ -93,7 +93,7 @@ def preview_stage(doc,candidate):
             for piece in R.children:
                 copy=link(piece.copy())
                 copy.parent=robot
-                if piece.get("mica_waiter"):copy.modifiers["MICA"].object=robot
+                if piece.get("mica_waiter") or piece.get("mica_cat"):copy.modifiers["MICA"].object=robot
             bounds.extend(row[0] for row in track)
             key_actor(robot,track,candidate['samples'][key])
         def stand(pos):

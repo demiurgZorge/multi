@@ -96,7 +96,7 @@ class LocalMica:
             self.quit=True;return 200,{'server':'stopping'}
         name=aliases.get(name,name)
         if bpy.context.scene!=S or R.mode=='EDIT':return 409,{'error':'Use MICA scene in Object Mode'}
-        if name in ('mica','waiter'):
+        if name in ('mica','waiter','cat'):
             set_character(name)
             return 200,self.status()
         if name in ('compose','validate','add'):

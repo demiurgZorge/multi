@@ -1,0 +1,11 @@
+{
+  "name": "tabby_walk",
+  "version": 1,
+  "fps": 16,
+  "clips": [
+    {"motion":"walk","duration":4,"params":{"steps":6,"stride":0.32}},
+    {"motion":"look_left","start":0.48,"duration":1.7,"params":{"angle":18}},
+    {"motion":"wave","start":0.78,"duration":2.25,"fade_in":0.4,"fade_out":0.4,"params":{"side":"L","reps":2,"angle":21}},
+    {"motion":"nod","start":2.5,"duration":1.15,"params":{"angle":12,"reps":1}}
+  ]
+}

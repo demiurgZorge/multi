@@ -32,7 +32,7 @@ class MICA_OT_Studio(bpy.types.Operator):
     op:bpy.props.StringProperty()
     def execute(self,context):
         try:
-            if self.op in ('waiter','mica'):
+            if self.op in ('waiter','mica','cat'):
                 set_character(self.op)
                 return {'FINISHED'}
             if self.op=='gait_reset':
@@ -77,10 +77,10 @@ class MICA_PT_Studio(bpy.types.Panel):
         col.label(text='HTTP 8765  '+('ON' if bpy.app.driver_namespace.get('_mica_api') else 'OFF'))
         col.label(text=(plan['name'] if S!=source_scene else str(R.get('motion_current','')))+' / '+str(S.frame_end)+' кадров')
         row=col.row(align=True)
-        for skin,title in [('mica','MICA'),('waiter','Официант')]:
+        for skin,title in [('mica','MICA'),('waiter','Официант'),('cat','Кот')]:
             row.operator('mica.studio',text=title,depress=character()==skin).op=skin
         draw_gait(col)
-        for k,label in [('boxing','Бой с тенью'),('demo','Демо на месте'),('greeting','Идти и махать'),('hands','Руки и пальцы'),('blend','Смешивание'),('travel','С перемещением'),('route','Обойти препятствие'),('exchange','Передача и диалог'),('door','Открыть дверь'),('duet','Совместное действие'),('original','Исходный взмах')]:button(label,k)
+        for k,label in [('tabby_walk','Шаг и приветствие'),('boxing','Бой с тенью'),('demo','Демо на месте'),('greeting','Идти и махать'),('hands','Руки и пальцы'),('blend','Смешивание'),('travel','С перемещением'),('route','Обойти препятствие'),('exchange','Передача и диалог'),('door','Открыть дверь'),('duet','Совместное действие'),('original','Исходный взмах')]:button(label,k)
         col.separator()
         col.prop(S,'mica_pick');col.prop(S,'mica_side');col.prop(S,'mica_len')
         button('Только это движение','single');button('Добавить с текущего кадра','add')
