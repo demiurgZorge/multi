@@ -170,15 +170,38 @@ def local_solution(root,world):
 I=Q()
 def local(name,q):
     return rest[name].inverted()@q@rest[name]
+def boxing_wrist(side,direction,extension):
+    """Roll around the strike axis independently of elbow flexion.
+
+    Transport a reference frame from straight ahead. The forearm never
+    points backwards during a punch, even in the high guard.
+    """
+    from mathutils import Matrix
+    j=1 if side=='.L' else -1
+    hand=B['hand'+side]
+    forward=(hand.tail_local-hand.head_local).normalized()
+    across=j*(B['little.01'+side].head_local-B['index.01'+side].head_local)
+    normal=across.cross(forward).normalized()
+    def basis(f,palm):
+        return Matrix((f.cross(palm),f,palm)).transposed()
+    aim=direction.normalized()
+    roll=radians(-38+116*extension)
+    palm=V((0,-1,0)).rotation_difference(aim)@V((-j*cos(roll),0,-sin(roll)))
+    return (basis(aim,palm)@basis(forward,normal).transposed()).to_quaternion()
+
+
 def finger_rotations(side,digit,angle):
     """Return rest-space joint deltas for a mirrored MICA hand."""
+    angle=min(angle,66)  # Limit flexion before the tips curl back into the palm.
     hand=B['hand'+side]
     forward=(hand.tail_local-hand.head_local).normalized()
     across=(B['little.01'+side].head_local-B['index.01'+side].head_local).normalized()
     # Across points towards the little finger. Flexion closes towards the palm.
     axis=across if side=='.L' else -across
     if digit!='thumb':
-        return [Q(axis,rad(angle*factor)) for factor in (.87,1,.72)]
+        close=smooth((angle-43)/19)
+        return [Q(axis,rad(angle*(base+extra*close))) for base,extra in
+                ((.87,.31),(1,.36),(.72,.16))]
 
     # Oppose the thumb across the palm, then bend its two distal joints.
     palm=axis.cross(forward).normalized()
@@ -187,7 +210,8 @@ def finger_rotations(side,digit,angle):
     straight=thumb.tail_local-thumb.head_local
     previous=Q()
     joints=[]
-    for x,y,z in ((.03,.88,.47),(.74,.42,.52),(.92,-.12,.37)):
+    close=smooth((angle-43)/19)
+    for x,y,z in ((.03-.26*close,.88,.47),(.74-.51*close,.42+.34*close,.52),(.92,-.12+.43*close,.37)):
         direction=x*across+y*palm+z*forward
         target=I.slerp(straight.rotation_difference(direction),amount)
         joints.append(previous.inverted()@target)
@@ -231,6 +255,11 @@ def overlay(k,p,u):
                     upper=Z(yaw)@X(-pitch)@Y(j*(28-abduct))
                     fore=Z(yaw)@X(-pitch-bend)@Y(j*(26-abduct))
                 put('upper_arm'+s,upper);put('forearm'+s,upper.inverted()@fore)
+                if k in ('guard','punch'):
+                    bone=B['forearm'+s]
+                    aim=fore@(bone.tail_local-bone.head_local)
+                    wrist=boxing_wrist(s,aim,pulse if k=='punch' else 0)
+                    put('hand'+s,fore.inverted()@wrist)
                 if k=='stop_sign':put('hand'+s,X(-54))
             elif group=='wrist':
                 q={'wrist_flex':X(a),'wrist_extend':X(-a),

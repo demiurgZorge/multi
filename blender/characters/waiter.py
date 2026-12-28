@@ -14,19 +14,35 @@ def waiter_material(name, rgb, fabric=True):
     if not fabric:return mat
     def node(id):return nodes.new('ShaderNode'+id)
     coord=node('TexCoord').outputs['Generated']
+    # Intersecting warp and weft in undeformed coordinates, stable in motion.
+    waves=[]
+    for axis,scale in [('X',77),('Z',107)]:
+        wave=node('TexWave')
+        wave.bands_direction=axis
+        wave.inputs['Scale'].default_value=scale
+        wave.inputs['Distortion'].default_value=2
+        link(coord,wave.inputs['Vector'])
+        waves.append(wave.outputs['Fac'])
+    weave=node('Math')
+    weave.operation='MULTIPLY'
+    for i,v in enumerate(waves):link(v,weave.inputs[i])
     noise=node('TexNoise')
     noise.inputs['Scale'].default_value=245
     noise.inputs['Detail'].default_value=2
     link(coord,noise.inputs['Vector'])
+    fibre=node('MixRGB')
+    fibre.inputs[0].default_value=.33
+    link(noise.outputs[0],fibre.inputs[1])
+    link(weave.outputs[0],fibre.inputs[2])
     bump=node('Bump')
-    bump.inputs['Strength'].default_value=.55
-    bump.inputs['Distance'].default_value=.003
-    link(noise.outputs['Fac'],bump.inputs['Height'])
+    bump.inputs['Strength'].default_value=.42
+    bump.inputs['Distance'].default_value=.002
+    link(fibre.outputs[0],bump.inputs['Height'])
     link(bump.outputs[0],shader.inputs['Normal'])
     mix=node('MixRGB')
     for i,scale in [(1,.28),(2,1.67)]:
         mix.inputs[i].default_value=(*(v*scale for v in rgb),1)
-    link(noise.outputs[0],mix.inputs[0])
+    link(fibre.outputs[0],mix.inputs[0])
     color=mix.outputs[0]
     if name in ('plaid','rust','towel'):
         axes=node('SeparateXYZ')
@@ -50,10 +66,10 @@ def waiter_material(name, rgb, fabric=True):
 
 def make_waiter(rig):
     rng=random.Random(2040)
-    palette=dict(skin=(.68,.325,.165),blush=(.61,.179,.095),nose=(.62,.149,.064),
-        cream=(.94,.735,.46),wool=(.77,.504,.252),linen=(.63,.381,.188),
+    palette=dict(skin=(.60,.272,.123),blush=(.57,.177,.094),nose=(.62,.149,.064),
+        cream=(.96,.79,.54),wool=(.77,.504,.252),linen=(.63,.381,.188),
         shirt=(.92,.718,.471),pine=(.015,.046,.032),rust=(.21,.038,.012),
-        wine=(.186,.005,.015),plaid=(.055,.029,.022),leather=(.092,.032,.015),
+        wine=(.18,.003,.012),plaid=(.055,.029,.022),leather=(.092,.032,.015),
         ink=(.013,.005,.003),iris=(.13,.049,.014),white=(1,.94,.82),brass=(.84,.426,.095),
         blue=(.077,.235,.442),patch=(.32,.124,.032),towel=(.9,.67,.405))
     verts,faces,slots,weights=[],[],[],{}
@@ -111,7 +127,26 @@ def make_waiter(rig):
         surface(14,32,lambda t,u:shell(z+h*t,angle+width*(u-.5),d),c,b,False)
     panel(.47,.39,0,3.3,.029,'linen')
     panel(.812,.047,0,2*pi,.037,'cream')
-    panel(.526,.192,.32,.61,.044,'towel')
+    panel(.526,.192,.32,.61,.044,'linen')
+    for i in range(36):
+        a=-1.62+.09*i
+        link(shell(.483,a,.032),shell(.483,a+.052,.032),.003,'wool',torso)
+    for a in (.02,.62):
+        for k in range(11):
+            z=.53+.017*k
+            link(shell(z,a,.047),shell(z+.009,a,.047),.003,'patch',torso)
+    for k in range(4):
+        a=.393+.044*k
+        for d in (-1,1):
+            link(shell(.674,a,.048),shell(.705,a+.042*d,.048),.003,'wine',torso)
+    for j in (-1,1):
+        for i in range(23):
+            z=.87+.021*i
+            a=j*(.14+.05*sin(9*z))
+            link(shell(z,a,.005),shell(z+.006,a+.041*j,.005),.003,'wool',torso)
+        for i in range(15):
+            a=j*(.67+.036*i)
+            link(shell(.895,a,.04),shell(.895,a+.021*j,.04),.0026,'wool',torso)
     for i in range(12):
         a=.031+.05*i
         for z in (.536,.71):link(shell(z,a,.047),shell(z,a+.026,.047),.003,'leather',torso)
@@ -127,46 +162,103 @@ def make_waiter(rig):
         x,y,_=shell(z,0,.027)
         ball((0,y,z),(.052,.025,.052),'brass',torso,n=24)
         ball((0,y-.011,z),(.044,.023,.044),c,torso,n=24)
-        for j in (-1,1):ball((.012*j,y-.034,z),(.005,.004,.005),'ink',torso,n=8)
+        for j in (-1,1):
+            for k in (-1,1):ball((.011*j,y-.034,z+.011*k),(.005,.004,.005),'ink',torso,n=8)
+        if i in (3,4):
+            for k in range(12):
+                a=k*pi/6
+                ball((.029*cos(a),y-.029,z+.029*sin(a)),(.005,.004,.006),'white' if i==3 else 'patch',torso,n=8)
     for j in (-1,1):
         ball((j*.109,-.147,1.408),(.106,.045,.066),'shirt','chest',-.38*j)
-        ball((j*.072,-.215,1.405),(.077,.046,.063),'wine','chest',-.22*j,n=24)
-        ball((j*.066,-.254,1.404),(.042,.008,.011),'rust','chest',-.22*j)
+        # Pleated satin bow, flaring away from its knot.
+        def bow(t,u):
+            a=2*pi*u
+            return (j*(.021+.118*t),-.23+(.019+.025*t)*cos(a)+.009*sin(4*a),1.408+(.026+.05*t)*sin(a))
+        surface(16,30,bow,'wine','chest')
+        ball((.135*j,-.23,1.408),(.014,.038,.072),'wine','chest')
+        ball((j*.066,-.254,1.404),(.042,.004,.005),'rust','chest',-.22*j)
     ball((0,-.238,1.405),(.047,.043,.049),'wine','chest')
     ball((0,0,1.462),(.139,.134,.117),'shirt','neck')
+    # Folded ribbon ties and hand-sewn back patch.
+    panel(1.112,.196,3.47,.66,.015,'patch')
+    for k in range(11):
+        a=3.16+.058*k
+        for z in (1.112,1.308):
+            link(shell(z-.01,a,.019),shell(z+.012,a+.028,.019),.003,'wool',torso)
+    for j in (-1,1):
+        cord(lambda t:(j*.105*sin(pi*t),.32+.028*sin(pi*t),.842-.076*sin(2*pi*t)),.014,'linen','pelvis')
+        cord(lambda t:(j*.064*t,.318+.016*sin(4*t),.842-.186*t),.017,'linen','pelvis')
     for i in range(4):
         ball((-.361+i*.025,-.17-i*.024,.665),(.05,.043,.213),'towel',torso,.21)
-    # Face, cheeks, glass eyes, curled moustache and individual wool locks.
-    ball((0,0,1.662),(.223,.203,.222),'skin',n=48)
-    ball((0,-.045,1.571),(.211,.186,.128),'skin',n=36)
-    cord(lambda t:((t-.5)*.206,-.243+.029*(2*t-1)**2,1.536+.026*(2*t-1)**2),.009,'leather')
+    # A sewn face with recessed eyes, eyelid rims and raised cheek patches.
+    ball((0,0,1.662),(.226,.203,.222),'skin',n=48)
+    ball((0,-.057,1.568),(.212,.178,.133),'skin',n=44)
+    def stitches(fn,count,b='head',c='wool',r=.0022):
+        for i in range(count):link(fn(i/count),fn((i+.55)/count),r,c,b,8)
+    def smile(t):
+        v=2*t-1
+        return (.102*v,-.234+.024*v*v,1.532+.029*v*v)
+    cord(smile,.0065,'ink')
+    cord(lambda t:V(smile(t))+V((0,.002,-.009)),.004,'blush')
+    for i in range(5):
+        link((0,-.214-i*.004,1.458+.013*i),(0,-.217-i*.004,1.465+.013*i),.0024,'patch')
     for j in (-1,1):
-        ball((j*.213,0,1.623),(.064,.045,.075),'skin')
-        ball((j*.228,-.039,1.624),(.033,.013,.042),'blush')
-        ball((j*.132,-.144,1.613),(.088,.066,.073),'blush',n=24)
-        ball((j*.077,-.183,1.699),(.051,.034,.046),'blush',n=24)
-        ball((j*.077,-.192,1.699),(.043,.031,.037),'white',n=24)
-        ball((j*.072,-.218,1.698),(.028,.012,.03),'iris',n=24)
-        ball((j*.072,-.228,1.699),(.018,.008,.022),'ink')
-        ball((j*.072-.007,-.235,1.71),(.006,)*3,'white')
-        for k in range(5):
-            cord(lambda t:(j*(.031+.113*t),-.204+.073*t+.003*k,1.762+.025*sin(pi*t)-.029*t+.006*k),.012,'cream')
-        for k in range(9):
-            cord(lambda t:(j*(.005+.186*t),-.252-.02*sin(pi*t)+.075*t**3-.002*k,
-                           1.612-.037*sin(pi*t)+.035*t**5+.007*(k-4)*sin(pi*(.2+.8*t))),
-                 .013 if k<8 else .007,'cream' if k%4 else 'wool')
-    ball((0,-.216,1.665),(.052,.054,.068),'blush',n=24)
-    ball((0,-.258,1.645),(.073,.067,.057),'nose',n=32)
-    for i in range(18):
-        a=i*.124
-        link((0,-.205*sin(a),1.662+.224*cos(a)),(0,-.205*sin(a+.064),1.662+.224*cos(a+.064)),.0024,'wool')
-    for i in range(72):
-        a=rng.uniform(1.12,2*pi-1.12)
-        z=rng.uniform(1.621,1.793)
-        r=rng.uniform(.197,.259)
-        p=V((r*sin(a),-r*cos(a),z-.025))
-        ball(p,(.061,.053,.059),'cream' if i%4 else 'wool',n=12)
-        cord(lambda t:p+V((.063*sin(11*t+a),-.066*cos(11*t+a),.051*cos(8*t))),.012,'cream',count=14)
+        ball((j*.218,-.026,1.615),(.054,.042,.065),'skin')
+        ball((j*.23,-.061,1.616),(.027,.013,.04),'blush')
+        ball((j*.135,-.137,1.606),(.087,.068,.078),'blush',n=28)
+        stitches(lambda t:(j*(.135+.081*cos(pi*t)), -.14-.023*sin(pi*t),1.606-.072*sin(pi*t)),12)
+        # Small dark eyes in almond-shaped sockets.
+        ball((j*.077,-.178,1.694),(.056,.024,.041),'blush',n=24)
+        ball((j*.077,-.187,1.694),(.042,.021,.027),'white',n=28)
+        ball((j*.075,-.203,1.696),(.024,.009,.024),'iris',n=24)
+        ball((j*.075,-.21,1.697),(.017,.005,.018),'ink')
+        ball((j*.075-.006,-.215,1.704),(.0045,)*3,'white')
+        def lid(t):
+            return V((j*(.034+.088*t),-.204+.016*t*t,1.688+.031*sin(pi*t)-.003*t))
+        cord(lambda t:lid(t)+V((0,0,.008)),.010,'skin')
+        cord(lid,.004,'leather')
+        cord(lambda t:(j*(.034+.087*t),-.2+.018*t*t,1.688-.015*sin(pi*t)),.008,'skin')
+        for k in range(2):
+            cord(lambda t:(j*(.119+.028*t),-.169+.027*t,1.686-.011*k-.009*t),.0024,'patch')
+        for k in range(17):
+            h=rng.uniform(-.013,.013)
+            cord(lambda t:(j*(.024+.118*t),-.191+.066*t*t-.011*sin(pi*t)+.45*h,
+                           1.758+.022*sin(pi*t)-.039*t+h+.003*sin(7*t+k)),.0045,'cream' if k%4 else 'wool')
+        for k in range(32):
+            h=rng.uniform(-.025,.025)
+            y=rng.uniform(-.014,.012)
+            cord(lambda t:(j*(.004+.188*t),-.249+.082*t*t+y*sin(pi*(.23+.77*t)),
+                           1.617-.031*sin(pi*t)+.032*t**6+h*sin(pi*(.23+.77*t))+.002*sin(10*t+k)),
+                 .005,'cream' if k%5 else 'wool')
+        for a in (.48,.82):
+            def seam(t):
+                angle=.22+1.08*t
+                return (j*.228*sin(angle)*sin(a),-.205*sin(angle)*cos(a),1.662+.224*cos(angle))
+            cord(seam,.002,'patch')
+            stitches(lambda t:V(seam(t))+V((.004*j,0,0)),11)
+    ball((0,-.208,1.671),(.044,.044,.068),'blush',n=24)
+    ball((0,-.252,1.647),(.068,.061,.052),'nose',n=32)
+    stitches(lambda t:(0,-.205*sin(1.36*t),1.662+.224*cos(1.36*t)),15)
+    # Wool ringlets. Use a different pitch and tilt for each tuft.
+    for j in (-1,1):
+        for i in range(44):
+            a=rng.uniform(1.1,3.14)
+            z=rng.uniform(1.642,1.776)
+            r=rng.uniform(.19,.24)-.28*(z-1.7)
+            p=V((j*r*sin(a),-r*cos(a),z))
+            ball(p,(.053,.05,.052),'wool',n=10)
+            tilt=rng.uniform(-1.5,1.5)
+            axis=V((j*sin(a),-cos(a),tilt)).normalized()
+            tangent=V((cos(a),j*sin(a),0))
+            up=axis.cross(tangent)
+            span=rng.uniform(8,14)
+            phase=rng.uniform(0,6)
+            for k in range(4):
+                size=rng.uniform(.023,.046)
+                def lock(t):
+                    u=t*span+phase+.16*k
+                    return p+axis*(.045+.023*sin(u*.67))+(size+.005*sin(3*u))*(cos(u)*up+sin(u)*tangent)
+                cord(lock,.006 if k==0 else .0028,'cream' if k!=2 else 'wool',count=28)
     for j,s in sides:
         # Breeches, rolled cuffs, stitched soles and laces.
         thigh,shin,shoe='thigh'+s,'shin'+s,'foot'+s
@@ -183,17 +275,17 @@ def make_waiter(rig):
         for i in range(3):
             cord(lambda t:(.16*j+.122*(t-.5),-.107-.029*i,.192-.009*i-.019*(2*t-1)**2),.007,'patch',shoe)
         arm,fore,hand='upper_arm'+s,'forearm'+s,'hand'+s
-        ball((.279*j,0,1.34),(.129,.121,.109),'shirt','chest')
-        ball((.288*j,-.01,1.241),(.124,.13,.211),'shirt',arm,-.49*j,n=24)
-        ball((.35*j,-.02,1.123),(.12,.127,.072),'cream',arm,-.47*j,n=24)
+        ball((.279*j,0,1.34),(.112,.114,.108),'shirt','chest')
+        ball((.288*j,-.01,1.241),(.111,.114,.205),'shirt',arm,-.49*j,n=24)
+        ball((.35*j,-.02,1.123),(.111,.118,.065),'cream',arm,-.47*j,n=24)
         ball((.381*j,-.135,1.132),(.028,.019,.028),'brass',arm)
-        ball((.431*j,-.051,.991),(.079,.078,.166),'skin',fore,-.44*j,n=24)
-        ball((.504*j,-.076,.817),(.079,.048,.093),'skin',hand,-.35*j,n=20)
+        ball((.431*j,-.051,.991),(.074,.074,.164),'skin',fore,-.44*j,n=24)
+        ball((.499*j,-.076,.827),(.066,.032,.067),'skin',hand,-.35*j,n=20)
         for digit in ('thumb','index','middle','ring','little'):
             for k in range(1,4):
                 name=digit+'.0'+str(k)+s
                 bone=B[name]
-                link(bone.head_local,bone.tail_local,.022 if digit=='thumb' else .0165,'skin',name,12)
+                link(bone.head_local,bone.tail_local,.019 if digit=='thumb' else .016,'skin',name,12)
     mesh=bpy.data.meshes.new('Waiter • patchwork')
     mesh.from_pydata(verts,[],faces)
     for c,rgb in palette.items():mesh.materials.append(waiter_material(c,rgb,c not in ('iris','ink','white','brass','blue')))
@@ -202,6 +294,7 @@ def make_waiter(rig):
     mesh.update()
     ob=bpy.data.objects.new('CHAR_WAITER_01',mesh)
     ob['mica_waiter']=True
+    ob['waiter_revision']=2
     ob.parent=rig
     for (name,w),indices in weights.items():
         group=ob.vertex_groups.get(name) or ob.vertex_groups.new(name=name)
@@ -247,12 +340,12 @@ def character():
 
 def set_character(name):
     if name not in ('mica','waiter'):raise ValueError('Expected mica or waiter')
-    template=next((o for o in R.children if o.get('mica_waiter')),None)
+    template=next((o for o in R.children if o.get('waiter_revision')==2),None)
     if name=='waiter' and template is None:
         template=make_waiter(R)
         source_scene.collection.objects.link(template)
     for scene,rig in [(source_scene,R)]+[(S,o) for o in S.objects if S!=source_scene and 'actor_id' in o]:
-        if rig!=R and name=='waiter' and not any(o.get('mica_waiter') for o in rig.children):
+        if rig!=R and name=='waiter' and not any(o.get('waiter_revision')==2 for o in rig.children):
             copy=template.copy()
             copy.parent=rig
             copy.modifiers['MICA'].object=rig
@@ -261,7 +354,7 @@ def set_character(name):
         for obj in rig.children:
             if obj.type!='MESH':continue
             if obj.get('mica_waiter'):
-                obj.hide_render=obj.hide_viewport=name!='waiter'
+                obj.hide_render=obj.hide_viewport=name!='waiter' or obj.get('waiter_revision')!=2
             elif name=='waiter':
                 if 'mica_visibility' not in obj:obj['mica_visibility']=[int(obj.hide_render),int(obj.hide_viewport)]
                 obj.hide_render=obj.hide_viewport=True

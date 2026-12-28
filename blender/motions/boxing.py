@@ -21,6 +21,7 @@ def boxing_pose(f, hits, escape, move, advance, fists):
         turn += j*((11 if arc else 5)*wind-(39 if arc else 25)*power)
         drive += power
         if kind.startswith('body'):low += power
+        if j in arms and arms[j][1]>power:continue
         arms[j] = kind,power,wind,t
 
     # Each shuffle moves the leading foot first. Subtract the travelling
@@ -65,9 +66,10 @@ def boxing_pose(f, hits, escape, move, advance, fists):
                 fore=fore.lerp(V((.23*j,-.78,.54)),wind*.68)
             upper=upper.lerp(u.normalized(),power).normalized()
             fore=fore.lerp(v.normalized(),power).normalized()
-        for name,direction in [('upper_arm',upper),('forearm',fore),('hand',fore)]:
+        for name,direction in [('upper_arm',upper),('forearm',fore)]:
             bone=B[name+suffix]
             world[bone.name]=(bone.tail_local-bone.head_local).rotation_difference(direction)
+        world['hand'+suffix]=boxing_wrist(suffix,fore,arms[j][1] if j in arms else 0)
     loc,rot=local_solution(root,world)
     rot.update(fists)
     return pos,(loc,rot)
