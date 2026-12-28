@@ -37,6 +37,28 @@ python MICA_Studio.py original
 
 [Настройки, сохранение и управление через API](docs/gait.md)
 
+## Персонажи
+
+В панели N → MICA выберите **Официант** или **MICA**. Команда действует на всех актёров текущей сцены и следующие сценарии. Смена персонажа сохраняет текущий кадр и камеру. Фон и пол студии тёмно-зелёные. После обновления откройте внешний MICA_Studio.py заново и нажмите Alt+P.
+
+```powershell
+python MICA_Studio.py waiter
+python MICA_Studio.py boxing
+python MICA_Studio.py render boxing device=CUDA width=960 height=540 samples=16
+python MICA_Studio.py jobs
+python MICA_Studio.py mica
+```
+
+Для рендера с уже настроенной камерой опустите имя сценария после render. HTTP-команды POST /waiter и POST /mica используют обычный ключ MICA. GET /status возвращает поле character.
+
+Модель CHAR_WAITER_01 строится при первом выборе из [characters/waiter.py](characters/waiter.py). У неё общий с MICA скелет, расширенная постановка плеч и визуально укороченные ноги. На руках с заданными контактами сохраняется исходная постановка плеча. Фартук следует за бёдрами без симуляции ткани. В крайних позах возможны пересечения с одеждой. Выражение лица фиксировано.
+
+Проверка из папки blender при наличии Blender в PATH
+
+```powershell
+blender -b assets/MICA_01.blend --python-exit-code 1 -P tests/waiter.py
+```
+
 ## Бой с тенью
 
 [boxing.json](scenarios/boxing.json) задаёт 8 серий по 40 кадров при 16 кадрах/с. Всего 20 секунд и 21 удар. Камера делает полный оборот и дважды меняет дистанцию от 5,35 до 6,55 м и обратно.

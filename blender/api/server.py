@@ -35,7 +35,7 @@ class LocalMica:
         self.clients.pop(c,None)
         c.close()
     def status(self):
-        return dict(robot=R.name,motion=plan['name'] if S!=source_scene else R.get('motion_current','original'),frame=S.frame_current,
+        return dict(character=character(),robot=R.name,motion=plan['name'] if S!=source_scene else R.get('motion_current','original'),frame=S.frame_current,
                     fps=S.render.fps/S.render.fps_base,end=S.frame_end,playing=self.playing)
     def play(self):
         self.start=time.monotonic()
@@ -96,6 +96,9 @@ class LocalMica:
             self.quit=True;return 200,{'server':'stopping'}
         name=aliases.get(name,name)
         if bpy.context.scene!=S or R.mode=='EDIT':return 409,{'error':'Use MICA scene in Object Mode'}
+        if name in ('mica','waiter'):
+            set_character(name)
+            return 200,self.status()
         if name in ('compose','validate','add'):
             doc=json.loads(body.decode('utf-8-sig'))
             if name=='add':

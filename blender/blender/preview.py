@@ -89,9 +89,11 @@ def preview_stage(doc,candidate):
             robot.name=key
             robot['actor_id']=key
             robot.rotation_mode='XYZ'
+            robot['contact_sides']=''.join(sorted({c[2] for c in candidate.get('contacts',[]) if c[1]==key}))
             for piece in R.children:
                 copy=link(piece.copy())
                 copy.parent=robot
+                if piece.get("mica_waiter"):copy.modifiers["MICA"].object=robot
             bounds.extend(row[0] for row in track)
             key_actor(robot,track,candidate['samples'][key])
         def stand(pos):
@@ -131,7 +133,7 @@ def preview_stage(doc,candidate):
         x,y=[(min(p[i] for p in bounds),max(p[i] for p in bounds)) for i in (0,1)]
         center=V((sum(x)*.5,sum(y)*.5,1.05))
         span=math.hypot(x[1]-x[0],y[1]-y[0])
-        floor=box('Ground',(span+20,span+20,.06),(.18,.24,.31))
+        floor=box('Ground',(span+200,span+200,.06),(.009,.056,.032))
         floor.location=(center.x,center.y,-.03)
         cam=new('Preview',bpy.data.cameras.new('Preview'))
         scene.camera=cam
@@ -149,7 +151,7 @@ def preview_stage(doc,candidate):
                 label.data.align_x='CENTER'
                 label.location=track[0][0]+V((0,0,1.99))
                 label.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
-                color(label,(.015,.05,.10))
+                color(label,(1,.84,.46))
         cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
         if 'boxing' in doc:
             boxing_camera(cam,scene,candidate,doc['camera'])
@@ -215,3 +217,4 @@ def key_actor(robot,track,samples):
                 b.keyframe_insert(data_path='rotation_quaternion',frame=f)
             if b.name in rot:last[b.name]=q
             else:last.pop(b.name,None)
+    waiter_shoulders(robot,robot.get('contact_sides',''))

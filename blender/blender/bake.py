@@ -7,6 +7,7 @@ def reset():
     for b in P:
         b.rotation_mode='QUATERNION'
         b.rotation_quaternion=I;b.location=(0,0,0);b.scale=(1,1,1)
+    waiter_shoulders(R)
 def original():
     leave_stage()
     action=bpy.data.actions.get(R.get('mica_original',''))

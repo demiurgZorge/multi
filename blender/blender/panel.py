@@ -1,5 +1,6 @@
 def install():
     global current,plan
+    green_studio(source_scene)
     previous=bpy.app.driver_namespace.get('_mica_api')
     if previous:previous.close()
     stop_preview()
@@ -31,6 +32,9 @@ class MICA_OT_Studio(bpy.types.Operator):
     op:bpy.props.StringProperty()
     def execute(self,context):
         try:
+            if self.op in ('waiter','mica'):
+                set_character(self.op)
+                return {'FINISHED'}
             if self.op=='gait_reset':
                 _gait_pending.pop(S.gait_lane,None)
                 set_lane(S.gait_lane,dict(style=S.gait_style))
@@ -72,6 +76,9 @@ class MICA_PT_Studio(bpy.types.Panel):
         def button(label,k):col.operator('mica.studio',text=label).op=k
         col.label(text='HTTP 8765  '+('ON' if bpy.app.driver_namespace.get('_mica_api') else 'OFF'))
         col.label(text=(plan['name'] if S!=source_scene else str(R.get('motion_current','')))+' / '+str(S.frame_end)+' кадров')
+        row=col.row(align=True)
+        for skin,title in [('mica','MICA'),('waiter','Официант')]:
+            row.operator('mica.studio',text=title,depress=character()==skin).op=skin
         draw_gait(col)
         for k,label in [('boxing','Бой с тенью'),('demo','Демо на месте'),('greeting','Идти и махать'),('hands','Руки и пальцы'),('blend','Смешивание'),('travel','С перемещением'),('route','Обойти препятствие'),('exchange','Передача и диалог'),('door','Открыть дверь'),('duet','Совместное действие'),('original','Исходный взмах')]:button(label,k)
         col.separator()
