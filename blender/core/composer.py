@@ -21,6 +21,7 @@ def params(k,raw):
     return p
 def vec(v):return [round(x,6) for x in v]
 def norm(doc):
+    if isinstance(doc,dict) and 'boxing' in doc:return boxing_plan(doc)
     if isinstance(doc,dict) and 'gait' in doc:return gait_plan(doc)
     if isinstance(doc,dict) and 'actors' in doc:return stage_plan(doc)
     doc=expand(doc)

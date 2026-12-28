@@ -1,0 +1,15 @@
+{
+  "name": "boxing",
+  "fps": 16,
+  "camera": {"lens": 48, "near": 5.35, "far": 6.55, "azimuth": 32},
+  "boxing": [
+    {"advance": 0.26, "hits": [[10,"jab"],[18,"cross"]], "exit": "slip", "move": [0.44,0.07]},
+    {"advance": 0.16, "hits": [[8,"jab"],[15,"cross"],[23,"hook_L"]], "exit": "roll", "move": [-0.51,0.30]},
+    {"advance": 0.20, "hits": [[9,"body_R"],[17,"hook_L"]], "exit": "roll", "move": [-0.42,0.13]},
+    {"advance": 0.13, "hits": [[8,"jab"],[15,"jab"],[23,"cross"]], "exit": "pull", "move": [0.45,0.42]},
+    {"advance": 0.29, "hits": [[9,"cross"],[16,"wide_L"],[23,"body_R"]], "exit": "roll", "move": [0.46,0.21]},
+    {"advance": 0.14, "hits": [[10,"body_L"],[19,"wide_R"]], "exit": "slip", "move": [-0.40,-0.05]},
+    {"advance": 0.15, "hits": [[8,"jab"],[15,"hook_R"],[22,"hook_L"]], "exit": "roll", "move": [-0.43,0.33]},
+    {"advance": 0.23, "hits": [[8,"jab"],[15,"cross"],[22,"wide_L"]], "exit": "slip", "move": [0.41,0.25]}
+  ]
+}

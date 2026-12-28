@@ -151,6 +151,8 @@ def preview_stage(doc,candidate):
                 label.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
                 color(label,(.015,.05,.10))
         cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
+        if 'boxing' in doc:
+            boxing_camera(cam,scene,candidate,doc['camera'])
         lamp=new('Softbox',bpy.data.lights.new('Softbox','AREA'))
         lamp.location=center+V((3,-3,5))
         lamp.rotation_euler=(center-lamp.location).to_track_quat('-Z','Y').to_euler()
