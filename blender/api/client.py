@@ -2,6 +2,7 @@
      python MICA_Studio.py camera position=[3,-5,2] target=[0,0,1] type=PERSP lens=50
      python MICA_Studio.py lights name=Fill type=AREA energy=200
      python MICA_Studio.py snapshot frame=25 | render door | jobs | job ID | cancel ID
+     python MICA_Studio.py gait count=5 | lane 2 swing=32 | gaits
 CLI: python MICA_Studio.py demo | walk | wave side=L | motions | status | pose
      python MICA_Studio.py scene scenarios/greeting.json
      python MICA_Studio.py add nod duration=2 reps=2
@@ -43,7 +44,13 @@ def wait_job(job,timeout=3600):
 def cli(args):
     k,*args=args or ['status']
     if k in ['--help','help','-h']:print(__doc__);return
-    if k in ('camera','lights'):
+    if k=='gait':out=request('gait',options(args))
+    elif k=='gaits':out=request('gait')
+    elif k=='lane':
+        values=options(args[1:])
+        obj={key:values.pop(key) for key in ('style','other','mix') if key in values}
+        out=request('gait/'+str(int(args[0])),dict(**obj,params=values))
+    elif k in ('camera','lights'):
         out=request(k,options(args) if args else None)
     elif k in ('render','snapshot'):
         if args and '=' not in args[0]:

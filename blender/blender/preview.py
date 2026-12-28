@@ -34,6 +34,7 @@ def discard_preview(scene):
 
 def leave_stage():
     global S,temporary_stage
+    _gait_pending.clear()
     if S!=source_scene:
         bpy.context.window.scene=source_scene
         S=source_scene
@@ -91,29 +92,8 @@ def preview_stage(doc,candidate):
             for piece in R.children:
                 copy=link(piece.copy())
                 copy.parent=robot
-            last={}
-            for f,(pos,yaw,_) in enumerate(track,1):
-                bounds.append(pos)
-                robot.location=pos
-                robot.rotation_euler=(0,0,yaw)
-                robot.keyframe_insert(data_path='location',frame=f)
-                robot.keyframe_insert(data_path='rotation_euler',frame=f)
-                loc,rot=candidate['samples'][key][f-1]
-                for b in robot.pose.bones:
-                    if f==1:
-                        b.location=(0,0,0)
-                        b.scale=(1,1,1)
-                        b.rotation_mode='QUATERNION'
-                    if b.name=='root':
-                        b.location=loc
-                        b.keyframe_insert(data_path='location',frame=f)
-                    q=rot.get(b.name,I).copy()
-                    if b.name in last and q.dot(last[b.name])<0:q.negate()
-                    if f==1 or b.name in rot or b.name in last:
-                        b.rotation_quaternion=q
-                        b.keyframe_insert(data_path='rotation_quaternion',frame=f)
-                    if b.name in rot:last[b.name]=q
-                    else:last.pop(b.name,None)
+            bounds.extend(row[0] for row in track)
+            key_actor(robot,track,candidate['samples'][key])
         def stand(pos):
             h=pos.z-.06
             if h<=.05:return
@@ -158,6 +138,18 @@ def preview_stage(doc,candidate):
         cam.data.type='ORTHO'
         cam.data.ortho_scale=max(4.6,3.6+.95*span)
         cam.location=center+V((7,-3.4,3.3)).normalized()*(span+8)
+        if 'gait' in doc:
+            center.z=.95
+            cam.data.ortho_scale=max(4.1,span+1.55)
+            cam.location=center+V((0,-14,1.65))
+            for key,track in candidate['tracks'].items():
+                label=new('Lane',bpy.data.curves.new('Lane','FONT'))
+                label.data.body=key
+                label.data.size=.24
+                label.data.align_x='CENTER'
+                label.location=track[0][0]+V((0,0,1.99))
+                label.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
+                color(label,(.015,.05,.10))
         cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
         lamp=new('Softbox',bpy.data.lights.new('Softbox','AREA'))
         lamp.location=center+V((3,-3,5))
@@ -185,6 +177,9 @@ def preview_stage(doc,candidate):
     S=temporary_stage=scene
     plan,current=candidate,doc
     S.frame_set(1)
+    if 'gait' in doc:
+        load_gait_controls(1)
+        rotate_lanes(S,None)
     if not bpy.app.background:
         for area in bpy.context.screen.areas:
             if area.type=='VIEW_3D':
@@ -193,3 +188,28 @@ def preview_stage(doc,candidate):
                 view.region_3d.view_perspective='CAMERA'
                 view.overlay.show_overlays=False
                 view.shading.color_type='MATERIAL'
+
+
+def key_actor(robot,track,samples):
+    last={}
+    for f,(pos,yaw,_) in enumerate(track,1):
+        robot.location=pos
+        robot.rotation_euler=(0,0,yaw)
+        robot.keyframe_insert(data_path='location',frame=f)
+        robot.keyframe_insert(data_path='rotation_euler',frame=f)
+        loc,rot=samples[f-1]
+        for b in robot.pose.bones:
+            if f==1:
+                b.location=(0,0,0)
+                b.scale=(1,1,1)
+                b.rotation_mode='QUATERNION'
+            if b.name=='root':
+                b.location=loc
+                b.keyframe_insert(data_path='location',frame=f)
+            q=rot.get(b.name,I).copy()
+            if b.name in last and q.dot(last[b.name])<0:q.negate()
+            if f==1 or b.name in rot or b.name in last:
+                b.rotation_quaternion=q
+                b.keyframe_insert(data_path='rotation_quaternion',frame=f)
+            if b.name in rot:last[b.name]=q
+            else:last.pop(b.name,None)

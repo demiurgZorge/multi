@@ -13,6 +13,7 @@ def install():
         cls=getattr(bpy.types,name,None)
         if cls:bpy.utils.unregister_class(cls)
     for cls in [MICA_OT_Studio,MICA_PT_Studio]:bpy.utils.register_class(cls)
+    register_gait()
     props=bpy.props
     bpy.types.Scene.mica_pick=props.EnumProperty(name='Движение',items=[(k,x['description'],k) for k,x in spec.items()])
     bpy.types.Scene.mica_side=props.EnumProperty(name='Сторона',items=[('auto','Из базы',''),('L','Левая',''),('R','Правая',''),('both','Обе','')])
@@ -30,8 +31,15 @@ class MICA_OT_Studio(bpy.types.Operator):
     op:bpy.props.StringProperty()
     def execute(self,context):
         try:
+            if self.op=='gait_reset':
+                _gait_pending.pop(S.gait_lane,None)
+                set_lane(S.gait_lane,dict(style=S.gait_style))
+                load_gait_controls(S.gait_lane)
+                return {'FINISHED'}
+            flush_gait()
             stop_preview()
-            if self.op=='original':original()
+            if self.op=='gait':start_gait(S.gait_count)
+            elif self.op=='original':original()
             elif self.op=='text':
                 item=bpy.data.texts.get(S.mica_text)
                 if not item:raise ValueError('Выберите открытый JSON')
@@ -64,6 +72,7 @@ class MICA_PT_Studio(bpy.types.Panel):
         def button(label,k):col.operator('mica.studio',text=label).op=k
         col.label(text='HTTP 8765  '+('ON' if bpy.app.driver_namespace.get('_mica_api') else 'OFF'))
         col.label(text=(plan['name'] if S!=source_scene else str(R.get('motion_current','')))+' / '+str(S.frame_end)+' кадров')
+        draw_gait(col)
         for k,label in [('demo','Демо на месте'),('greeting','Идти и махать'),('hands','Руки и пальцы'),('blend','Смешивание'),('travel','С перемещением'),('route','Обойти препятствие'),('exchange','Передача и диалог'),('door','Открыть дверь'),('duet','Совместное действие'),('original','Исходный взмах')]:button(label,k)
         col.separator()
         col.prop(S,'mica_pick');col.prop(S,'mica_side');col.prop(S,'mica_len')

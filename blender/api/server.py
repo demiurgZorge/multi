@@ -51,6 +51,25 @@ class LocalMica:
         if headers.get('host') not in ('127.0.0.1:'+str(PORT),'localhost:'+str(PORT)) or 'origin' in headers or not secrets.compare_digest(headers.get('x-mica-key','').encode(),self.key.encode()):
             return 403,{'error':'Use local CLI or X-MICA-Key'}
         name=path[1:]
+        if _gait_pending:flush_gait()
+        if name=='gait' and method=='GET':
+            return 200,dict(fields=GAIT_FIELDS,styles=GAIT_STYLES,
+                            scene=current if in_lab() else None,
+                            profiles=plan['report']['profiles'] if in_lab() else {})
+        if method=='POST' and (name=='gait' or name.startswith('gait/')):
+            if bpy.context.scene!=S:return 409,dict(error='Select MICA scene')
+            data=json.loads(body.decode('utf-8-sig') or '{}')
+            if name=='gait':
+                check(data,'count angle')
+                angle=num(data.get('angle',25),0,90,'angle')
+                start_gait(data.get('count',5))
+                S.gait_angle=angle
+                self.play()
+                return 200,plan['report']
+            index=int(name[5:])
+            result=set_lane(index,data)
+            load_gait_controls(index)
+            return 200,result
         if name=='jobs' or name.startswith('jobs/'):return self.jobs.query(method,name)
         if name in ('camera','lights','snapshot','render'):
             if bpy.context.scene!=S or R.mode=='EDIT':return 409,{'error':'Use MICA scene in Object Mode'}
@@ -115,7 +134,8 @@ class LocalMica:
         if self.playing and not bpy.app.background and bpy.context.screen and bpy.context.screen.is_animation_playing:self.playing=False
         if self.playing:
             f=self.first+int((time.monotonic()-self.start)*S.render.fps/S.render.fps_base)
-            if f>=S.frame_end:self.playing=False
+            if in_lab():f=1+(f-1)%S.frame_end
+            elif f>=S.frame_end:self.playing=False
             if S.frame_current!=f:S.frame_set(min(f,S.frame_end))
         for _ in range(4):
             if len(self.clients)>=8:break

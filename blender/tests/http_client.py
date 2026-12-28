@@ -25,4 +25,12 @@ for key in ['exchange','door','route','duet']:
     assert set(request('pose')['actors'])==set(doc['actors'])
     assert request('timeline')['name']==key
 assert request('hello',{})['motion']=='hello'
+assert len(request('gait',dict(count=3,angle=90))['profiles'])==3
+assert request('gait/2',dict(style='mechanical',other='elegant',mix=.5))['values']['swing']==13
+assert request('gait/2',dict(params=dict(lift=17)))['values']['lift']==17
+saved=request('gait')['scene']
+assert saved['angle']==90
+assert len(request('compose',saved))>0
+assert request('gait')['profiles']['2']['values']['lift']==17
+assert request('original',{})['motion']=='original'
 print(request('shutdown',{}))

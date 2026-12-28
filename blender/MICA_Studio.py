@@ -17,9 +17,9 @@ def launch():
     env = {'ROOT': root, '__name__': 'mica_runtime'}
     modules = ['api/client']
     if 'bpy' in sys.modules:
-        modules += ['skeletons/rig', 'motions/primitives', 'motions/recipes',
+        modules += ['skeletons/rig', 'motions/primitives', 'motions/recipes', 'motions/gait',
                     'core/composer', 'core/navigation', 'core/stage',
-                    'blender/bake', 'blender/preview', 'blender/panel', 'blender/cinema',
+                    'blender/bake', 'blender/preview', 'blender/gait_panel', 'blender/panel', 'blender/cinema',
                     'api/jobs', 'api/server']
     for module in modules:
         file = root / (module + '.py')

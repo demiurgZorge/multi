@@ -129,27 +129,38 @@ def pose(k,u0,p):
         for j,_ in sides:
             feet[j]=v*p;feet[j].z=height+.115*sin(pi*p)**2
             tilt[j]=23*sin(pi*p)**2
+    world=leg_solution(root,feet,tilt)
+    world.update(spine=X(lean*.52)@Z(twist*.5),
+                 chest=Z(twist)@Y(roll)@X(lean),neck=X(lean*.42),head=X(lean*.2)@Y(roll*.4))
+    for j,side in sides:
+        world['clavicle'+side]=world['chest']
+        arm=lift+j*swing
+        for name,angle,base in [('upper_arm',arm-4,28),('forearm',arm+elbow-12,26),('hand',arm+elbow-7,20)]:
+            world[name+side]=Z(twist*.65)@X(-angle)@Y(j*(base-spread))
+    return local_solution(root,world)
+
+
+def leg_solution(root,feet,tilt,knee_angle=None):
     # Lower the hips just enough to keep both targets reachable.
     for j,side in sides:
         delta=B['foot'+side].head_local+feet[j]-B['thigh'+side].head_local
         L=B['thigh'+side].length+B['shin'+side].length-.00055
         root.z=min(root.z,delta.z+sqrt(max(0,L*L-(delta.x-root.x)**2-(delta.y-root.y)**2)))
-    world={'root':Q(),'pelvis':Q(),'spine':X(lean*.52)@Z(twist*.5),
-           'chest':Z(twist)@Y(roll)@X(lean),'neck':X(lean*.42),'head':X(lean*.2)@Y(roll*.4)}
+    world={'root':Q(),'pelvis':Q()}
     for j,side in sides:
         t0=B['thigh'+side];t1=B['shin'+side]
         d=B['foot'+side].head_local+feet[j]-t0.head_local-root
-        axis=d.normalized();pole=V((j*.12,-1,0))
+        axis=d.normalized();pole=V((j*(.12 if knee_angle is None else math.tan(radians(knee_angle))),-1,0))
         pole=(pole-axis*axis.dot(pole)).normalized()
         along=(t0.length**2-t1.length**2+d.length_squared)/(2*d.length)
         knee=axis*along+pole*sqrt(max(0,t0.length**2-along**2))
         world['thigh'+side]=(t0.tail_local-t0.head_local).rotation_difference(knee)
         world['shin'+side]=(t1.tail_local-t1.head_local).rotation_difference(d-knee)
         world['foot'+side]=X(tilt[j])
-        world['clavicle'+side]=world['chest']
-        arm=lift+j*swing
-        for name,angle,base in [('upper_arm',arm-4,28),('forearm',arm+elbow-12,26),('hand',arm+elbow-7,20)]:
-            world[name+side]=Z(twist*.65)@X(-angle)@Y(j*(base-spread))
+    return world
+
+
+def local_solution(root,world):
     rotations={}
     for name,q in world.items():
         parent=B[name].parent

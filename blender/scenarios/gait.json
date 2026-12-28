@@ -1,0 +1,11 @@
+{
+  "name": "gait",
+  "version": 3,
+  "gait": [
+    {"style":"neutral"},
+    {"style":"elegant"},
+    {"style":"mechanical"},
+    {"style":"military"},
+    {"style":"tired"}
+  ]
+}
