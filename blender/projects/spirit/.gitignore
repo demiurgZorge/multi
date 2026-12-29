@@ -1,1 +1,4 @@
 *.blend[0-9]*
+output/test*.png
+output/frames/
+!output/Spirit_24s.mp4
