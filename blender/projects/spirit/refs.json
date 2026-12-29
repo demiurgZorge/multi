@@ -1,0 +1,8 @@
+{
+  "elder": "refs/elder.png",
+  "younger": "refs/younger.png",
+  "spirit": "refs/spirit.png",
+  "exterior": "refs/exterior.png",
+  "interior": "refs/interior.png",
+  "torch": "refs/torch.png"
+}
