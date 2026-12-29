@@ -1,0 +1,1156 @@
+{
+  "title": "Spirit of the Ancestors",
+  "title_ru": "Дух предков",
+  "version": "0.3-AB",
+  "kind": "shooting_script",
+  "fps": 16,
+  "frames": 384,
+  "seconds": 24,
+  "resolution": [512, 288],
+  "aspect": "16:9",
+  "language": "ru",
+  "synopsis_ru": "Двое путников входят в пещеру. На стене они видят встречу, которая мгновение спустя происходит с ними самими. Когда предок повторяет жест с рисунка, факел гаснет.",
+  "conventions": {
+    "time": "Absolute frames, zero-based, [in,out). Event endpoints inclusive. Blender frame = frame + 1.",
+    "axes": "Metres, +Y into the cave, +X right from entrance, +Z up. Camera aim is a world point. Lens in mm.",
+    "paths": "Relative to this JSON. refs/ and frames/ are inputs. renders/ is created at runtime only.",
+    "style": "Hand-drawn 2D cel animation, fine umber outlines, painted sandstone, warm amber fire and cool turquoise apparition. No lettering."
+  },
+  "assets": {
+    "elder": {
+      "file": "refs/elder.png",
+      "description": "Older scout, dark hair with silver streak, brick red mantle."
+    },
+    "younger": {
+      "file": "refs/younger.png",
+      "description": "Young adult scout, ochre headband, teal tunic and satchel."
+    },
+    "spirit": {
+      "file": "refs/spirit.png",
+      "description": "White-haired ancestor, striped cloak, stone pendant, teal mist."
+    },
+    "exterior": {
+      "file": "refs/exterior.png",
+      "description": "Sunset trail, juniper and triangular opening."
+    },
+    "interior": {
+      "file": "refs/interior.png",
+      "description": "Cave hall, ochre painting on the right."
+    },
+    "torch": {
+      "file": "refs/torch.png",
+      "description": "Same torch in unlit, burning and spent states."
+    }
+  },
+  "scenes": {
+    "trail": "Sandstone trail and entrance",
+    "passage": "Entrance corridor",
+    "hall": "Chamber with mural"
+  },
+  "world": {
+    "space": {
+      "units": "m",
+      "seed": 71,
+      "trail_xyz": [
+        [-7, -18, -2],
+        [-5, -14, -1.5],
+        [-2, -11, -1.15],
+        [-3, -7, -0.7],
+        [-1, -4, -0.36],
+        [0, -2, -0.15],
+        [0, 0, 0]
+      ],
+      "trail_half_width": 1.65,
+      "juniper": [-6.4, -7, -0.68],
+      "tunnel_y_center_halfwidth_height": [
+        [0, 0, 2.75, 4.6],
+        [1.5, 0, 2.7, 4.4],
+        [3.5, -0.45, 2.9, 4.2],
+        [6, -0.7, 3.25, 4.85],
+        [8, 0, 4.2, 6],
+        [11, 0, 4.2, 6.4],
+        [14, 0, 4.2, 5.6],
+        [16, -1.1, 3.1, 4.6],
+        [19, -2, 2.5, 4],
+        [22, -2, 2.5, 4]
+      ],
+      "mural_center": [3.92, 11, 1.65],
+      "lights_xyz_watts_rgb": [
+        [
+          0,
+          2,
+          2.8,
+          95,
+          [0.31, 0.56, 1]
+        ],
+        [
+          -1,
+          7,
+          3.6,
+          390,
+          [0.26, 0.63, 1]
+        ],
+        [
+          2.35,
+          10.45,
+          1.65,
+          500,
+          [1, 0.36, 0.07]
+        ],
+        [
+          -1.6,
+          15,
+          3,
+          300,
+          [0.23, 0.61, 1]
+        ]
+      ]
+    },
+    "cast": {
+      "actors": [
+        {
+          "id": "elder",
+          "xyz": [-0.45, 10.15, 0],
+          "height": 1.82,
+          "target": "spirit",
+          "gesture": "hold",
+          "torch": "hand.R"
+        },
+        {
+          "id": "younger",
+          "xyz": [-1.48, 11.15, 0],
+          "height": 1.68,
+          "target": "spirit",
+          "gesture": "rest"
+        },
+        {
+          "id": "spirit",
+          "xyz": [2.56, 11.05, 0.28],
+          "height": 2.24,
+          "target": "elder",
+          "gesture": "offer"
+        }
+      ]
+    },
+    "skeleton": {
+      "root": {
+        "parent": null,
+        "head": [0.0, 0.0, 0.0],
+        "tail": [0.0, 0.0, 0.14000000059604645],
+        "z_axis": [0.0, -1.0, 0.0]
+      },
+      "pelvis": {
+        "parent": "root",
+        "head": [0.0, 0.0, 0.8980000019073486],
+        "tail": [0.0, 0.0, 1.024999976158142],
+        "z_axis": [0.0, -1.0, 0.0]
+      },
+      "spine": {
+        "parent": "pelvis",
+        "head": [0.0, 0.0, 1.024999976158142],
+        "tail": [0.0, 0.0, 1.190000057220459],
+        "z_axis": [0.0, -1.0, 0.0]
+      },
+      "chest": {
+        "parent": "spine",
+        "head": [0.0, 0.0, 1.190000057220459],
+        "tail": [0.0, 0.0, 1.4490000009536743],
+        "z_axis": [0.0, -1.0, 0.0]
+      },
+      "neck": {
+        "parent": "chest",
+        "head": [0.0, 0.0, 1.4490000009536743],
+        "tail": [0.0, 0.0, 1.5379999876022339],
+        "z_axis": [0.0, -1.0, 0.0]
+      },
+      "head": {
+        "parent": "neck",
+        "head": [0.0, 0.0, 1.5379999876022339],
+        "tail": [0.0, 0.0, 1.7799999713897705],
+        "z_axis": [0.0, -1.0, 0.0]
+      },
+      "clavicle.L": {
+        "parent": "chest",
+        "head": [0.07500000298023224, 0.0, 1.3660000562667847],
+        "tail": [0.22599999606609344, 0.0, 1.375],
+        "z_axis": [-0.05939129367470741, -0.05949672684073448, 0.9964601397514343]
+      },
+      "upper_arm.L": {
+        "parent": "clavicle.L",
+        "head": [0.22599999606609344, 0.0, 1.375],
+        "tail": [0.3700000047683716, -0.023000000044703484, 1.1030000448226929],
+        "z_axis": [0.4443304240703583, 0.8813302516937256, 0.16070950031280518]
+      },
+      "forearm.L": {
+        "parent": "upper_arm.L",
+        "head": [0.3700000047683716, -0.023000000044703484, 1.1030000448226929],
+        "tail": [0.4819999933242798, -0.07500000298023224, 0.871999979019165],
+        "z_axis": [0.4704985022544861, 0.8819043040275574, 0.029596492648124695]
+      },
+      "hand.L": {
+        "parent": "forearm.L",
+        "head": [0.4819999933242798, -0.07500000298023224, 0.871999979019165],
+        "tail": [0.5166938900947571, -0.07500000298023224, 0.7760816216468811],
+        "z_axis": [0.3198559582233429, 0.9403761625289917, 0.11569270491600037]
+      },
+      "clavicle.R": {
+        "parent": "chest",
+        "head": [-0.07500000298023224, 0.0, 1.3660000562667847],
+        "tail": [-0.22599999606609344, 0.0, 1.375],
+        "z_axis": [0.05939129367470741, -0.05949672684073448, 0.9964601397514343]
+      },
+      "upper_arm.R": {
+        "parent": "clavicle.R",
+        "head": [-0.22599999606609344, 0.0, 1.375],
+        "tail": [-0.3700000047683716, -0.023000000044703484, 1.1030000448226929],
+        "z_axis": [-0.4443304240703583, 0.8813302516937256, 0.16070950031280518]
+      },
+      "forearm.R": {
+        "parent": "upper_arm.R",
+        "head": [-0.3700000047683716, -0.023000000044703484, 1.1030000448226929],
+        "tail": [-0.4819999933242798, -0.07500000298023224, 0.871999979019165],
+        "z_axis": [-0.4704985022544861, 0.8819043040275574, 0.029596492648124695]
+      },
+      "hand.R": {
+        "parent": "forearm.R",
+        "head": [-0.4819999933242798, -0.07500000298023224, 0.871999979019165],
+        "tail": [-0.5166938900947571, -0.07500000298023224, 0.7760816216468811],
+        "z_axis": [-0.3198559582233429, 0.9403761625289917, 0.11569270491600037]
+      },
+      "thigh.L": {
+        "parent": "pelvis",
+        "head": [0.0989999994635582, 0.0, 0.9179999828338623],
+        "tail": [0.13899999856948853, -0.027000000700354576, 0.5019999742507935],
+        "z_axis": [0.10141599178314209, 0.9933472275733948, -0.05471864342689514]
+      },
+      "shin.L": {
+        "parent": "thigh.L",
+        "head": [0.13899999856948853, -0.027000000700354576, 0.5019999742507935],
+        "tail": [0.1599999964237213, 0.0, 0.1120000034570694],
+        "z_axis": [0.04998752474784851, 0.9961838722229004, 0.07165920734405518]
+      },
+      "foot.L": {
+        "parent": "shin.L",
+        "head": [0.1599999964237213, 0.0, 0.1120000034570694],
+        "tail": [0.1599999964237213, -0.10400000214576721, 0.05400000140070915],
+        "z_axis": [
+          -1.7955899238586426e-06,
+          0.4870717227458954,
+          -0.8733627796173096
+        ]
+      },
+      "thigh.R": {
+        "parent": "pelvis",
+        "head": [-0.0989999994635582, 0.0, 0.9179999828338623],
+        "tail": [-0.13899999856948853, -0.027000000700354576, 0.5019999742507935],
+        "z_axis": [-0.10141599178314209, 0.9933472275733948, -0.05471864342689514]
+      },
+      "shin.R": {
+        "parent": "thigh.R",
+        "head": [-0.13899999856948853, -0.027000000700354576, 0.5019999742507935],
+        "tail": [-0.1599999964237213, 0.0, 0.1120000034570694],
+        "z_axis": [-0.04998752474784851, 0.9961838722229004, 0.07165920734405518]
+      },
+      "foot.R": {
+        "parent": "shin.R",
+        "head": [-0.1599999964237213, 0.0, 0.1120000034570694],
+        "tail": [-0.1599999964237213, -0.10400000214576721, 0.05400000140070915],
+        "z_axis": [
+          1.7955899238586426e-06,
+          0.4870717227458954,
+          -0.8733627796173096
+        ]
+      }
+    }
+  },
+  "blocking": {
+    "walks": [
+      {
+        "range": [0, 47],
+        "from": [-1.78, -5.12, -0.49],
+        "to": [0, -1.28, -0.096],
+        "yaw": [147, 180],
+        "stride": 0.56
+      },
+      {
+        "range": [80, 159],
+        "from": [0, -1.28, -0.096],
+        "to": [-0.52, 5.2, 0],
+        "yaw": [180, 185],
+        "stride": 0.55
+      }
+    ],
+    "events": {
+      "ignite": [53, 64],
+      "look": [131, 145],
+      "mist": [192, 240],
+      "appear": [240, 274],
+      "offer": [318, 343],
+      "extinguish": [358, 367],
+      "black": [368, 382]
+    },
+    "cut_to_cast_frame": 160,
+    "walk_offsets_xy": {
+      "elder": [0.08, 0],
+      "younger": [-0.51, -0.41]
+    },
+    "slope": 0.087,
+    "gait": {
+      "cycles": 1,
+      "lift": 9,
+      "support": 58,
+      "foot": 8,
+      "width": 0,
+      "knee": 7,
+      "ease": 50,
+      "drop": 3.6,
+      "bounce": 1.2,
+      "sway": 2.2,
+      "lean": 5,
+      "twist": 4,
+      "roll": 2,
+      "swing": 21,
+      "spread": 9,
+      "elbow": 23,
+      "arm_phase": 0,
+      "wrist_lag": 6,
+      "asymmetry": 0,
+      "pitch": 1,
+      "yaw": 2,
+      "nod": 1
+    }
+  },
+  "handoff": {
+    "forms": {
+      "A": "JSON tracks interpreted by blender/run.py",
+      "B": "Procedural inserts from blender/effects.py using the same scene and clock."
+    },
+    "run": "blender -b --python-exit-code 1 -P blender/run.py -- --render",
+    "check": "blender -b --python-exit-code 1 -P blender/run.py -- --check",
+    "single": "blender -b --python-exit-code 1 -P blender/run.py -- --render --shot SH07",
+    "routing": "Select production.pipeline before reading anchor. No audio. Blender 4.3.2. Run from package root.",
+    "neural": "I2V using neural.start_image and motion_prompt. No Blender call.",
+    "blender_guided_neural": "Render depth. Load neural.control at fps using global one-based frame numbers. Near white, far black. Use neural.start_image separately for Wan Fun Control.",
+    "blender": "Render RGB and use the PNG sequence directly. Skip anchor lookup.",
+    "assembly": "Use exactly out-in frames per shot and concatenate in order. MARK_SYSTEM must implement per-shot routing, neural generation and encoding."
+  },
+  "shots": [
+    {
+      "id": "SH01",
+      "scene": "trail",
+      "in": 0,
+      "out": 48,
+      "frames": 48,
+      "seconds": 3.0,
+      "title": "The trail",
+      "title_ru": "Тропа",
+      "action_ru": "Старший ведёт младшего к тёмной щели в скале. У самого входа оба замедляют шаг.",
+      "direction_ru": "Общий со спины. Держать развилку дерева слева, героев ниже центра. К концу плана оставить над ними достаточно места для свода.",
+      "transition_in": "CUT",
+      "chain": false,
+      "refs": [
+        "exterior",
+        "elder",
+        "younger",
+        "torch"
+      ],
+      "camera": {
+        "size": "wide",
+        "move": "slow push forward",
+        "focus": "triangular cave mouth",
+        "lens_mm": 31,
+        "poses": [
+          {
+            "frame": 0,
+            "xyz": [-4.7, -13, 2.3],
+            "aim": [-1.6, -1, 1.15]
+          },
+          {
+            "frame": 47,
+            "xyz": [-4.1, -11.2, 2.15],
+            "aim": [-1, 0, 1.42]
+          }
+        ]
+      },
+      "keyframes": [
+        {
+          "id": "SH01_K1",
+          "frame": 0,
+          "image": "Both walk toward the opening."
+        },
+        {
+          "id": "SH01_K2",
+          "frame": 32,
+          "image": "The elder leads by half a step."
+        },
+        {
+          "id": "SH01_K3",
+          "frame": 47,
+          "image": "Both have stopped. The torch is dark."
+        }
+      ],
+      "image_prompt": "Hand-drawn 2D cel animation, fine umber outlines, painted sandstone, warm amber fire and cool turquoise apparition. No lettering. At sunset two men seen from behind on a sandstone ledge. The elder in a red mantle walks on screen right with an unlit torch in his right hand. The younger in teal follows on the left. Twisted juniper and triangular cave entrance ahead.",
+      "motion_prompt": "Track toward the cave at walking speed. Keep the two silhouettes separated. Their strides shorten and both stop at the threshold.",
+      "motion_prompt_mode": "replace",
+      "negative_prompt": "text, watermark, cloned actors, identity swap, extra limbs, broken hands, changing wardrobe, camera jump, flicker, photorealism",
+      "qc_ru": "Младший слева. Факел в правой руке старшего, огня ещё нет.",
+      "production": {
+        "pipeline": "blender_guided_neural",
+        "output": "renders/SH01.mp4",
+        "blender": {
+          "form": "A",
+          "camera": "SH01 Тропа",
+          "frame_start": 1,
+          "frame_end": 48,
+          "output": "depth",
+          "sequence": "renders/SH01/depth/%04d.png",
+          "tracks": [
+            "blocking.walks.0"
+          ],
+          "depth_m": [3, 19]
+        },
+        "neural": {
+          "method": "Wan Fun Control",
+          "start_image": "frames/SH01_K1.png",
+          "control": "renders/SH01/depth/%04d.png"
+        }
+      },
+      "anchor": {
+        "file": "frames/SH01_K1.png",
+        "status": "generated",
+        "frame": 0
+      }
+    },
+    {
+      "id": "SH02",
+      "scene": "trail",
+      "in": 48,
+      "out": 80,
+      "frames": 32,
+      "seconds": 2.0,
+      "title": "First light",
+      "title_ru": "Факел",
+      "action_ru": "В руке старшего вспыхивает факел. На мгновение освещается лицо младшего.",
+      "direction_ru": "Крупный план снаружи. Начать с тёмной обмотки и оставить место над ней для пламени. Способ розжига за границей кадра.",
+      "transition_in": "CUT",
+      "chain": false,
+      "refs": [
+        "torch",
+        "elder",
+        "younger",
+        "exterior"
+      ],
+      "camera": {
+        "size": "close-up",
+        "move": "static",
+        "focus": "torch head",
+        "lens_mm": 36,
+        "poses": [
+          {
+            "frame": 48,
+            "xyz": [1.46, 0.27, 1.56],
+            "aim": [0.44, -0.94, 1.7]
+          }
+        ]
+      },
+      "keyframes": [
+        {
+          "id": "SH02_K1",
+          "frame": 48,
+          "image": "Dark binding."
+        },
+        {
+          "id": "SH02_K2",
+          "frame": 53,
+          "image": "A spark catches."
+        },
+        {
+          "id": "SH02_K3",
+          "frame": 64,
+          "image": "The flame reaches full height."
+        },
+        {
+          "id": "SH02_K4",
+          "frame": 79,
+          "image": "A single flame burns steadily."
+        }
+      ],
+      "image_prompt": "Hand-drawn 2D cel animation, fine umber outlines, painted sandstone, warm amber fire and cool turquoise apparition. No lettering. Unlit forked wooden torch bound with two cords in the foreground. Elder behind it in a brick-red mantle, younger companion partially visible. Cool dusk by the entrance. Leave headroom for fire.",
+      "motion_prompt": "Keep the camera and grip steady. A tiny amber spark catches in the binding, swelling into a compact orange flame. Warm light travels across the faces. No extra hand enters.",
+      "motion_prompt_mode": "replace",
+      "negative_prompt": "text, watermark, cloned actors, identity swap, extra limbs, broken hands, changing wardrobe, camera jump, flicker, photorealism",
+      "qc_ru": "Один факел, неизменный хват. Пламя целиком в кадре.",
+      "production": {
+        "pipeline": "neural",
+        "output": "renders/SH02.mp4",
+        "neural": {
+          "method": "I2V",
+          "start_image": "frames/SH02_K1.png"
+        }
+      },
+      "anchor": {
+        "file": "frames/SH02_K1.png",
+        "status": "generated",
+        "frame": 48
+      }
+    },
+    {
+      "id": "SH03",
+      "scene": "passage",
+      "in": 80,
+      "out": 128,
+      "frames": 48,
+      "seconds": 3.0,
+      "title": "Across the threshold",
+      "title_ru": "Порог",
+      "action_ru": "Они входят под свод. Свет заката остаётся за спиной.",
+      "direction_ru": "Следовать за обоими на уровне плеч. Камера пересекает вход вслед за героями. Не менять их местами.",
+      "transition_in": "CUT",
+      "chain": false,
+      "refs": [
+        "elder",
+        "younger",
+        "torch",
+        "interior",
+        "exterior"
+      ],
+      "camera": {
+        "size": "wide",
+        "move": "forward tracking",
+        "focus": "two backs and the moving flame",
+        "lens_mm": 24,
+        "poses": [
+          {
+            "frame": 80,
+            "xyz": [0, -4.7, 1.65],
+            "aim": [0, 0, 1.05]
+          },
+          {
+            "frame": 127,
+            "xyz": [-0.35, -0.96, 1.7],
+            "aim": [-0.42, 3.05, 0.97]
+          }
+        ]
+      },
+      "keyframes": [
+        {
+          "id": "SH03_K1",
+          "frame": 80,
+          "image": "The walkers start again."
+        },
+        {
+          "id": "SH03_K2",
+          "frame": 96,
+          "image": "The elder crosses the threshold."
+        },
+        {
+          "id": "SH03_K3",
+          "frame": 127,
+          "image": "Both are inside and still moving."
+        }
+      ],
+      "image_prompt": "Hand-drawn 2D cel animation, fine umber outlines, painted sandstone, warm amber fire and cool turquoise apparition. No lettering. Rear view at the triangular mouth of a sandstone passage. Elder on the right carries the lit torch. Younger on the left, ochre headband and cross-body bag. Blue shade ahead.",
+      "motion_prompt": "Follow both men from behind into the rock corridor, matching the depth pass. Keep their walking cadence offset. The torch stays upright in the right hand, its light sliding over the rock.",
+      "motion_prompt_mode": "replace",
+      "negative_prompt": "text, watermark, cloned actors, identity swap, extra limbs, broken hands, changing wardrobe, camera jump, flicker, photorealism",
+      "qc_ru": "Ступни не уходят под пол. Огонь не пересекает свод.",
+      "production": {
+        "pipeline": "blender_guided_neural",
+        "output": "renders/SH03.mp4",
+        "blender": {
+          "form": "A",
+          "camera": "SH03 Порог",
+          "frame_start": 81,
+          "frame_end": 128,
+          "output": "depth",
+          "sequence": "renders/SH03/depth/%04d.png",
+          "tracks": [
+            "blocking.walks.1"
+          ],
+          "depth_m": [0.6, 10]
+        },
+        "neural": {
+          "method": "Wan Fun Control",
+          "start_image": "frames/SH03_K1.png",
+          "control": "renders/SH03/depth/%04d.png"
+        }
+      },
+      "anchor": {
+        "file": "frames/SH03_K1.png",
+        "status": "generated",
+        "frame": 80
+      }
+    },
+    {
+      "id": "SH04",
+      "scene": "passage",
+      "in": 128,
+      "out": 160,
+      "frames": 32,
+      "seconds": 2.0,
+      "title": "A glance back",
+      "title_ru": "Взгляд",
+      "action_ru": "Младший на ходу оглядывается, затем снова смотрит вперёд.",
+      "direction_ru": "Камера отступает вместе с младшим. Сначала уводим взгляд, затем голову. Не показывать источник тревоги.",
+      "transition_in": "CUT",
+      "chain": false,
+      "refs": [
+        "younger",
+        "interior"
+      ],
+      "camera": {
+        "size": "close-up",
+        "move": "backward tracking",
+        "focus": "younger scout eyes",
+        "lens_mm": 53,
+        "poses": [
+          {
+            "frame": 128,
+            "xyz": [-1.94, 3.62, 1.51],
+            "aim": [-0.87, 2.25, 1.48]
+          },
+          {
+            "frame": 159,
+            "xyz": [-2.14, 6.14, 1.54],
+            "aim": [-0.99, 4.8, 1.5]
+          }
+        ]
+      },
+      "keyframes": [
+        {
+          "id": "SH04_K1",
+          "frame": 128,
+          "image": "Eyes forward."
+        },
+        {
+          "id": "SH04_K2",
+          "frame": 131,
+          "image": "Eyes shift."
+        },
+        {
+          "id": "SH04_K3",
+          "frame": 145,
+          "image": "The head reaches its furthest turn."
+        },
+        {
+          "id": "SH04_K4",
+          "frame": 159,
+          "image": "He faces forward again."
+        }
+      ],
+      "image_prompt": "Hand-drawn 2D cel animation, fine umber outlines, painted sandstone, warm amber fire and cool turquoise apparition. No lettering. Three-quarter close-up of the younger scout walking, ochre headband across his forehead, short dark hair and teal tunic. Uneven warm rim on one cheek against dark rock.",
+      "motion_prompt": "Track backward at his pace. Eyes dart sideways, then the head turns back over one shoulder. He returns his gaze forward without stopping. One continuous face.",
+      "motion_prompt_mode": "replace",
+      "negative_prompt": "text, watermark, cloned actors, identity swap, extra limbs, broken hands, changing wardrobe, camera jump, flicker, photorealism",
+      "qc_ru": "Сохранить повязку и сторону поворота. Дух ещё не виден.",
+      "production": {
+        "pipeline": "neural",
+        "output": "renders/SH04.mp4",
+        "neural": {
+          "method": "I2V",
+          "start_image": "frames/SH04_K1.png"
+        }
+      },
+      "anchor": {
+        "file": "frames/SH04_K1.png",
+        "status": "generated",
+        "frame": 128
+      }
+    },
+    {
+      "id": "SH05",
+      "scene": "hall",
+      "in": 160,
+      "out": 192,
+      "frames": 32,
+      "seconds": 2.0,
+      "title": "The painted hand",
+      "title_ru": "Роспись",
+      "action_ru": "В глубине зала свет выхватывает двух маленьких людей и большую фигуру с открытой ладонью.",
+      "direction_ru": "Монтажный пропуск пути. Перевести внимание с двух фигур на ладонь. Значение рисунка должно читаться до появления дымки.",
+      "transition_in": "CUT",
+      "chain": false,
+      "refs": [
+        "interior",
+        "torch"
+      ],
+      "camera": {
+        "size": "insert",
+        "move": "drift right",
+        "focus": "ochre figures on the right wall",
+        "lens_mm": 24,
+        "poses": [
+          {
+            "frame": 160,
+            "xyz": [0.15, 9.15, 1.56],
+            "aim": [3.92, 12, 1.37]
+          },
+          {
+            "frame": 191,
+            "xyz": [0.47, 9.82, 1.75],
+            "aim": [3.92, 10.57, 1.8]
+          }
+        ]
+      },
+      "keyframes": [
+        {
+          "id": "SH05_K1",
+          "frame": 160,
+          "image": "The wall enters the pool of light."
+        },
+        {
+          "id": "SH05_K2",
+          "frame": 184,
+          "image": "The tall figure and two visitors read clearly."
+        },
+        {
+          "id": "SH05_K3",
+          "frame": 191,
+          "image": "Hold the painted hand in view."
+        }
+      ],
+      "image_prompt": "Hand-drawn 2D cel animation, fine umber outlines, painted sandstone, warm amber fire and cool turquoise apparition. No lettering. Rough sandstone mural in ochre. Two small figures face one tall ancestor reaching an open hand toward them. Three pale dots above. Warm uneven light, no live figure in frame.",
+      "motion_prompt": "Move across the static painted figures as a warm pool of light widens. End on the painted hand. Keep every pigment mark fixed to the stone.",
+      "motion_prompt_mode": "replace",
+      "negative_prompt": "text, watermark, cloned actors, identity swap, extra limbs, broken hands, changing wardrobe, camera jump, flicker, photorealism",
+      "qc_ru": "Роспись неподвижна. В кадре ровно три нарисованные фигуры.",
+      "production": {
+        "pipeline": "blender",
+        "output": "renders/SH05.mp4",
+        "blender": {
+          "form": "A",
+          "camera": "SH05 Роспись",
+          "frame_start": 161,
+          "frame_end": 192,
+          "output": "rgb",
+          "sequence": "renders/SH05/rgb/%04d.png",
+          "tracks": [
+            "world.space.mural_center",
+            "world.space.lights_xyz_watts_rgb.2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "SH06",
+      "scene": "hall",
+      "in": 192,
+      "out": 240,
+      "frames": 48,
+      "seconds": 3.0,
+      "title": "Breath of stone",
+      "title_ru": "Дымка",
+      "action_ru": "У подножия рисунка отделяются от стены первые светящиеся пряди.",
+      "direction_ru": "Продолжить предыдущую композицию. Дымку вести снизу вверх и от камня к зрителю. Лица ещё нет.",
+      "transition_in": "CUT",
+      "chain": false,
+      "refs": [
+        "interior",
+        "spirit"
+      ],
+      "camera": {
+        "size": "medium",
+        "move": "slow pull back",
+        "focus": "turquoise wisps",
+        "lens_mm": 24,
+        "poses": [
+          {
+            "frame": 192,
+            "xyz": [0.47, 9.82, 1.75],
+            "aim": [3.92, 10.57, 1.8]
+          },
+          {
+            "frame": 239,
+            "xyz": [-0.1, 9, 1.5],
+            "aim": [3.4, 10.94, 1.48]
+          }
+        ]
+      },
+      "keyframes": [
+        {
+          "id": "SH06_K1",
+          "frame": 192,
+          "image": "Bare wall."
+        },
+        {
+          "id": "SH06_K2",
+          "frame": 208,
+          "image": "First low turquoise wisps."
+        },
+        {
+          "id": "SH06_K3",
+          "frame": 228,
+          "image": "Strands curl in front of the mural."
+        },
+        {
+          "id": "SH06_K4",
+          "frame": 239,
+          "image": "Mist gathers, still without a face."
+        }
+      ],
+      "image_prompt": "Hand-drawn 2D cel animation, fine umber outlines, painted sandstone, warm amber fire and cool turquoise apparition. No lettering. Same painted wall at the last framing of the mural shot. Faint turquoise glints at the base of the stone, no visible person.",
+      "motion_prompt": "Let thin luminous strands rise and curl away from the wall while the camera eases back. They gather in a loose column. Keep the pigment untouched and the face absent.",
+      "motion_prompt_mode": "replace",
+      "negative_prompt": "text, watermark, cloned actors, identity swap, extra limbs, broken hands, changing wardrobe, camera jump, flicker, photorealism",
+      "qc_ru": "Сохранить роспись под дымкой. Исключить раннее появление лица.",
+      "production": {
+        "pipeline": "blender",
+        "output": "renders/SH06.mp4",
+        "blender": {
+          "form": "B",
+          "camera": "SH06 Дымка",
+          "frame_start": 193,
+          "frame_end": 240,
+          "output": "rgb",
+          "sequence": "renders/SH06/rgb/%04d.png",
+          "script": "blender/effects.py",
+          "effects": [
+            "mist"
+          ],
+          "execution": "once_per_scene"
+        }
+      }
+    },
+    {
+      "id": "SH07",
+      "scene": "hall",
+      "in": 240,
+      "out": 288,
+      "frames": 48,
+      "seconds": 3.0,
+      "title": "The ancestor",
+      "title_ru": "Явление",
+      "action_ru": "Из дымки выступает седой человек. Он останавливается над полом напротив путников.",
+      "direction_ru": "Отъезд сохраняет фигуру целиком. Сначала силуэт, потом лицо. Рука пока опущена.",
+      "transition_in": "CUT",
+      "chain": false,
+      "refs": [
+        "spirit",
+        "interior"
+      ],
+      "camera": {
+        "size": "medium wide",
+        "move": "slow pull back",
+        "focus": "emerging ancestor",
+        "lens_mm": 25,
+        "poses": [
+          {
+            "frame": 240,
+            "xyz": [-0.1, 9, 1.5],
+            "aim": [3.4, 10.94, 1.48]
+          },
+          {
+            "frame": 287,
+            "xyz": [-0.53, 8.46, 1.42],
+            "aim": [2.55, 11.05, 1.44]
+          }
+        ]
+      },
+      "keyframes": [
+        {
+          "id": "SH07_K1",
+          "frame": 240,
+          "image": "Mist only."
+        },
+        {
+          "id": "SH07_K2",
+          "frame": 255,
+          "image": "A translucent upper body emerges."
+        },
+        {
+          "id": "SH07_K3",
+          "frame": 274,
+          "image": "One complete hovering figure."
+        },
+        {
+          "id": "SH07_K4",
+          "frame": 287,
+          "image": "The ancestor looks toward the two visitors."
+        }
+      ],
+      "image_prompt": "Hand-drawn 2D cel animation, fine umber outlines, painted sandstone, warm amber fire and cool turquoise apparition. No lettering. Blue-green mist in front of the ochre mural, the air still empty of a solid figure. Warm torchlight on rock. Reserve the center for a hovering figure.",
+      "motion_prompt": "Resolve the mist into a single elderly ancestor with long flowing white hair, a striped woven cloak and a round stone pendant. Follow the depth silhouette, revealing the face gradually. Hold above the floor, hand still lowered.",
+      "motion_prompt_mode": "replace",
+      "negative_prompt": "text, watermark, cloned actors, identity swap, extra limbs, broken hands, changing wardrobe, camera jump, flicker, photorealism",
+      "qc_ru": "Один дух. Не превращать нарисованных людей в дополнительных персонажей.",
+      "production": {
+        "pipeline": "blender_guided_neural",
+        "output": "renders/SH07.mp4",
+        "blender": {
+          "form": "B",
+          "camera": "SH07 Явление",
+          "frame_start": 241,
+          "frame_end": 288,
+          "output": "depth",
+          "sequence": "renders/SH07/depth/%04d.png",
+          "script": "blender/effects.py",
+          "effects": [
+            "mist",
+            "appear"
+          ],
+          "execution": "once_per_scene",
+          "depth_m": [0.4, 6]
+        },
+        "neural": {
+          "method": "Wan Fun Control",
+          "start_image": "frames/SH07_K1.png",
+          "control": "renders/SH07/depth/%04d.png"
+        }
+      },
+      "anchor": {
+        "file": "frames/SH07_K1.png",
+        "status": "generated",
+        "frame": 240
+      }
+    },
+    {
+      "id": "SH08",
+      "scene": "hall",
+      "in": 288,
+      "out": 320,
+      "frames": 32,
+      "seconds": 2.0,
+      "title": "Recognition",
+      "title_ru": "Двое",
+      "action_ru": "Оба поднимают глаза. Старший замирает. Младший перестаёт оглядываться.",
+      "direction_ru": "Обратная точка. Контраст между неподвижностью старшего и короткой реакцией младшего. Дух остаётся за камерой.",
+      "transition_in": "CUT",
+      "chain": false,
+      "refs": [
+        "elder",
+        "younger",
+        "torch",
+        "interior"
+      ],
+      "camera": {
+        "size": "medium two-shot",
+        "move": "static",
+        "focus": "two reaction faces",
+        "lens_mm": 34,
+        "poses": [
+          {
+            "frame": 288,
+            "xyz": [1.32, 11.68, 1.67],
+            "aim": [-0.82, 10.57, 1.45]
+          }
+        ]
+      },
+      "keyframes": [
+        {
+          "id": "SH08_K1",
+          "frame": 288,
+          "image": "Both faces are raised."
+        },
+        {
+          "id": "SH08_K2",
+          "frame": 302,
+          "image": "The younger hesitates."
+        },
+        {
+          "id": "SH08_K3",
+          "frame": 319,
+          "image": "Both hold still."
+        }
+      ],
+      "image_prompt": "Hand-drawn 2D cel animation, fine umber outlines, painted sandstone, warm amber fire and cool turquoise apparition. No lettering. Elder on the left foreground in brick red and younger on the right rear in teal, both looking slightly above the camera. Amber edge from the torch and a pale teal fill from offscreen.",
+      "motion_prompt": "Both hold their gaze on the unseen ancestor. A small intake of breath lifts the younger man’s shoulders. The elder barely tilts his chin. No speaking, no turn away.",
+      "motion_prompt_mode": "replace",
+      "negative_prompt": "text, watermark, cloned actors, identity swap, extra limbs, broken hands, changing wardrobe, camera jump, flicker, photorealism",
+      "qc_ru": "В кадре двое. Бирюзовый свет приходит со стороны духа.",
+      "production": {
+        "pipeline": "neural",
+        "output": "renders/SH08.mp4",
+        "neural": {
+          "method": "I2V",
+          "start_image": "frames/SH08_K1.png"
+        }
+      },
+      "anchor": {
+        "file": "frames/SH08_K1.png",
+        "status": "generated",
+        "frame": 288
+      }
+    },
+    {
+      "id": "SH09",
+      "scene": "hall",
+      "in": 320,
+      "out": 352,
+      "frames": 32,
+      "seconds": 2.0,
+      "title": "The invitation",
+      "title_ru": "Жест",
+      "action_ru": "Дух протягивает правую руку. Жест повторяет рисунок на стене.",
+      "direction_ru": "Общий сбоку. Герои слева, дух справа. Сохранить просвет между рукой духа и факелом.",
+      "transition_in": "CUT",
+      "chain": false,
+      "refs": [
+        "elder",
+        "younger",
+        "spirit",
+        "interior",
+        "torch"
+      ],
+      "camera": {
+        "size": "wide",
+        "move": "gentle push forward",
+        "focus": "open right hand",
+        "lens_mm": 26,
+        "poses": [
+          {
+            "frame": 320,
+            "xyz": [0.45, 6.1, 1.58],
+            "aim": [0.55, 10.8, 1.24]
+          },
+          {
+            "frame": 351,
+            "xyz": [0.57, 6.55, 1.54],
+            "aim": [0.95, 10.79, 1.34]
+          }
+        ]
+      },
+      "keyframes": [
+        {
+          "id": "SH09_K1",
+          "frame": 320,
+          "image": "The right arm has just started to move."
+        },
+        {
+          "id": "SH09_K2",
+          "frame": 333,
+          "image": "The elbow opens."
+        },
+        {
+          "id": "SH09_K3",
+          "frame": 343,
+          "image": "The open hand reaches its final pose."
+        },
+        {
+          "id": "SH09_K4",
+          "frame": 351,
+          "image": "Hold the gap between hand and torch."
+        }
+      ],
+      "image_prompt": "Hand-drawn 2D cel animation, fine umber outlines, painted sandstone, warm amber fire and cool turquoise apparition. No lettering. Two visitors on the left facing one hovering ancestor on the right. The elder holds the burning torch. The ancestor’s right arm is just beginning to lift. Ochre mural behind them.",
+      "motion_prompt": "Guide the arm with the depth animation. The ancestor extends his right arm toward the visitors, palm open, repeating the mural gesture. Stop short of contact and hold. The two visitors stay still.",
+      "motion_prompt_mode": "replace",
+      "negative_prompt": "text, watermark, cloned actors, identity swap, extra limbs, broken hands, changing wardrobe, camera jump, flicker, photorealism",
+      "qc_ru": "Жест одной правой рукой. Дух не касается ни героя, ни огня.",
+      "production": {
+        "pipeline": "blender_guided_neural",
+        "output": "renders/SH09.mp4",
+        "blender": {
+          "form": "A",
+          "camera": "SH09 Жест",
+          "frame_start": 321,
+          "frame_end": 352,
+          "output": "depth",
+          "sequence": "renders/SH09/depth/%04d.png",
+          "tracks": [
+            "blocking.events.offer",
+            "world.cast.actors.2"
+          ],
+          "depth_m": [0.5, 9]
+        },
+        "neural": {
+          "method": "Wan Fun Control",
+          "start_image": "frames/SH09_K1.png",
+          "control": "renders/SH09/depth/%04d.png"
+        }
+      },
+      "anchor": {
+        "file": "frames/SH09_K1.png",
+        "status": "generated",
+        "frame": 320
+      }
+    },
+    {
+      "id": "SH10",
+      "scene": "hall",
+      "in": 352,
+      "out": 384,
+      "frames": 32,
+      "seconds": 2.0,
+      "title": "Embers",
+      "title_ru": "Угасание",
+      "action_ru": "Пламя вдруг сжимается и гаснет. Темнота.",
+      "direction_ru": "Крупно тот же факел. Сначала погасить огонь, затем убрать остаточный свет. Последние два кадра чёрные.",
+      "transition_in": "CUT",
+      "chain": false,
+      "refs": [
+        "torch",
+        "elder",
+        "younger",
+        "interior"
+      ],
+      "camera": {
+        "size": "close-up",
+        "move": "static",
+        "focus": "torch tip",
+        "lens_mm": 37,
+        "poses": [
+          {
+            "frame": 352,
+            "xyz": [1.22, 9.26, 1.73],
+            "aim": [-0.03, 9.78, 1.925]
+          }
+        ]
+      },
+      "keyframes": [
+        {
+          "id": "SH10_K1",
+          "frame": 352,
+          "image": "Torch alight."
+        },
+        {
+          "id": "SH10_K2",
+          "frame": 358,
+          "image": "Flame starts to shrink."
+        },
+        {
+          "id": "SH10_K3",
+          "frame": 367,
+          "image": "No flame."
+        },
+        {
+          "id": "SH10_K4",
+          "frame": 368,
+          "image": "Residual light starts fading."
+        },
+        {
+          "id": "SH10_K5",
+          "frame": 382,
+          "image": "Black."
+        },
+        {
+          "id": "SH10_K6",
+          "frame": 383,
+          "image": "Black hold."
+        }
+      ],
+      "image_prompt": "Hand-drawn 2D cel animation, fine umber outlines, painted sandstone, warm amber fire and cool turquoise apparition. No lettering. Close-up of the same forked wooden torch, two cords, compact amber flame. Dark stone beyond. The elder holds it steady.",
+      "motion_prompt": "The flame contracts rapidly to an ember, then disappears. Fade the remaining cave light to black. Finish in complete darkness.",
+      "motion_prompt_mode": "replace",
+      "negative_prompt": "text, watermark, cloned actors, identity swap, extra limbs, broken hands, changing wardrobe, camera jump, flicker, photorealism",
+      "qc_ru": "Порядок событий — огонь погас, затем исчез свет.",
+      "production": {
+        "pipeline": "blender",
+        "output": "renders/SH10.mp4",
+        "blender": {
+          "form": "B",
+          "camera": "SH10 Угасание",
+          "frame_start": 353,
+          "frame_end": 384,
+          "output": "rgb",
+          "sequence": "renders/SH10/rgb/%04d.png",
+          "script": "blender/effects.py",
+          "effects": [
+            "extinguish",
+            "black"
+          ],
+          "execution": "once_per_scene"
+        }
+      }
+    }
+  ]
+}
