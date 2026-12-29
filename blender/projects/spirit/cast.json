@@ -1,0 +1,11 @@
+{
+  "actors": [
+    {"id":"elder","xyz":[-0.45,10.15,0],"height":1.82,"target":"spirit","gesture":"hold","torch":"hand.R"},
+    {"id":"younger","xyz":[-1.48,11.15,0],"height":1.68,"target":"spirit","gesture":"rest"},
+    {"id":"spirit","xyz":[2.56,11.05,0.28],"height":2.24,"target":"elder","gesture":"offer"}
+  ],
+  "cameras":[
+    {"id":"05_Encounter","xyz":[0.45,6.1,1.58],"aim":[0.55,10.8,1.24],"mm":26},
+    {"id":"06_OverShoulder","xyz":[-2.35,8.42,1.7],"aim":[1.78,10.65,1.45],"mm":31}
+  ]
+}
