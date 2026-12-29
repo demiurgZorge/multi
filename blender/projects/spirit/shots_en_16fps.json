@@ -13,7 +13,7 @@
   "conventions": {
     "time": "Absolute frames, zero-based, [in,out). Event endpoints inclusive. Blender frame = frame + 1.",
     "axes": "Metres, +Y into the cave, +X right from entrance, +Z up. Camera aim is a world point. Lens in mm.",
-    "paths": "Relative to blender/projects/spirit. All renders and frames under frames/ or renders/ are planned deliverables.",
+    "paths": "Relative to blender/projects/spirit. frames/ contains generated RGB start images. renders/ contains planned outputs.",
     "style": "Hand-drawn 2D cel animation, fine umber outlines, painted sandstone, warm amber fire and cool turquoise apparition. No lettering."
   },
   "assets": {
@@ -219,10 +219,10 @@
     "routing": "Select production.pipeline per shot before resolving anchors. No cross-shot image chaining.",
     "blender": "A reads scene parameters and keyed tracks. B uses the procedural effects baked by animate.py. Render the selected camera and inclusive Blender range from the shared scene. Workbench is preview only.",
     "blender_guided_neural": "Use the selected range as depth guidance only. Near white, far black. Supply a separate approved RGB first image to Wan Fun Control.",
-    "neural": "Generate a painted start image from image_prompt and refs. Use I2V. End keyframes are acting notes only.",
+    "neural": "Use the generated RGB anchor.file as start_image. Use I2V. End keyframes are acting notes only.",
     "assembly": "Trim to frames per shot, concatenate in shot order at 16 fps. Silent output.",
+    "anchor_review": "Seven K1 images generated. Verify silhouette alignment against depth before final rendering.",
     "missing": [
-      "7 approved color anchors",
       "4 depth sequences",
       "3 finished RGB renders",
       "MARK_SYSTEM per-shot routing adapter"
@@ -311,7 +311,7 @@
       },
       "anchor": {
         "file": "frames/SH01_K1.png",
-        "status": "planned",
+        "status": "generated",
         "frame": 0
       }
     },
@@ -384,7 +384,7 @@
       },
       "anchor": {
         "file": "frames/SH02_K1.png",
-        "status": "planned",
+        "status": "generated",
         "frame": 48
       }
     },
@@ -471,7 +471,7 @@
       },
       "anchor": {
         "file": "frames/SH03_K1.png",
-        "status": "planned",
+        "status": "generated",
         "frame": 80
       }
     },
@@ -547,7 +547,7 @@
       },
       "anchor": {
         "file": "frames/SH04_K1.png",
-        "status": "planned",
+        "status": "generated",
         "frame": 128
       }
     },
@@ -795,7 +795,7 @@
       },
       "anchor": {
         "file": "frames/SH07_K1.png",
-        "status": "planned",
+        "status": "generated",
         "frame": 240
       }
     },
@@ -863,7 +863,7 @@
       },
       "anchor": {
         "file": "frames/SH08_K1.png",
-        "status": "planned",
+        "status": "generated",
         "frame": 288
       }
     },
@@ -956,7 +956,7 @@
       },
       "anchor": {
         "file": "frames/SH09_K1.png",
-        "status": "planned",
+        "status": "generated",
         "frame": 320
       }
     },

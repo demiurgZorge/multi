@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import sys
+import struct
 
 ROOT = Path(__file__).resolve().parent
 MASTER = ROOT / 'shots_en_16fps.json'
@@ -69,6 +70,12 @@ def export(doc):
         if 'neural' in p:
             require(shot['anchor']['file']==p['neural']['start_image']=='frames/'+keys[0]['id']+'.png', sid+' anchor')
             require(shot['anchor']['frame']==a, sid+' start')
+            if shot['anchor']['status'] == 'generated':
+                with (ROOT / shot['anchor']['file']).open('rb') as image:
+                    header = image.read(26)
+                require(header[:8] == b'\x89PNG\r\n\x1a\n' and len(header) == 26
+                        and struct.unpack('>IIBB', header[16:26]) == (*doc['resolution'], 8, 2),
+                        sid+' expected RGB PNG at project resolution')
             if route=='blender_guided_neural':
                 require(p['neural']['control']==p['blender']['sequence'], sid+' depth')
     require(cursor == doc['frames'] and len(doc['shots'])==10, 'Incomplete edit')
