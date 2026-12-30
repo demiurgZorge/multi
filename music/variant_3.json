@@ -1,0 +1,37 @@
+{
+  "title": "Moonlight — 3. A – F#m | B7 | E | after Beethoven, Mutopia #276, Stewart Holmes, CC BY-SA 2.5",
+  "bpm": 54,
+  "voices": {
+    "melody": 64,
+    "triplets": 39,
+    "bass": 46
+  },
+  "bars": [
+    {
+      "bar": 1,
+      "triplets": "G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4",
+      "bass": "C#2+C#3:48"
+    },
+    {
+      "bar": 2,
+      "triplets": "G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4",
+      "bass": "B1+B2:48"
+    },
+    {
+      "bar": 3,
+      "triplets": "A3 C#4 E4 A3 C#4 E4 A3 C#4 F#4 A3 C#4 F#4",
+      "bass": "A1+A2:24 F#1+F#2:24"
+    },
+    {
+      "bar": 4,
+      "triplets": "A3 D#4 F#4 G#3 B3 E4 A3 B3 E4 A3 B3 D#4",
+      "bass": "B1+B2:24 B1+B2:24"
+    },
+    {
+      "bar": 5,
+      "melody": "@36 G#4:9 G#4:3",
+      "triplets": "E3 G#3 B3 G#3 B3 E4 G#3 B3 E4 G#3 B3 E4",
+      "bass": "E1+B1+E2:48"
+    }
+  ]
+}
