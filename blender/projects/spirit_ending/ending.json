@@ -1,0 +1,130 @@
+{
+  "title_ru": "Как долго я вас ждал",
+  "fps": 16,
+  "frames": 320,
+  "seconds": 20,
+  "clock": "local frame offsets [in,out), after 384 or 1344 original frames",
+  "shots": [
+    {
+      "id": "END01",
+      "ref": "refs/cave.png",
+      "crop": [
+        4,
+        4,
+        826,
+        462
+      ],
+      "line_ru": "Как долго я вас ждал…",
+      "speaker": "spirit",
+      "motion_prompt": "Grandfather spirit floats in teal light, welcoming palm open, slow smile.",
+      "in": 0,
+      "out": 48
+    },
+    {
+      "id": "END02",
+      "ref": "refs/cave.png",
+      "crop": [
+        840,
+        4,
+        826,
+        462
+      ],
+      "line_ru": "А я думал, ты уже умер, дедушка.",
+      "speaker": "father",
+      "motion_prompt": "The older scout recognizes him, raises one brow, utterly sincere, sweat on his temple. Hold a beat.",
+      "in": 48,
+      "out": 108
+    },
+    {
+      "id": "END03",
+      "ref": "refs/cave.png",
+      "crop": [
+        4,
+        474,
+        826,
+        462
+      ],
+      "line_ru": "Папа, у тебя жар.",
+      "speaker": "son",
+      "motion_prompt": "Young adult son touches his father’s brow. All the ceremony leaves his voice.",
+      "in": 108,
+      "out": 143
+    },
+    {
+      "id": "END04",
+      "ref": "refs/cave.png",
+      "crop": [
+        840,
+        474,
+        826,
+        462
+      ],
+      "line_ru": "Выпей это.",
+      "speaker": "son",
+      "motion_prompt": "He offers a small white teal-striped medicine carton and a clear tumbler of water. Let the label register.",
+      "in": 143,
+      "out": 179
+    },
+    {
+      "id": "END05",
+      "ref": "refs/home.png",
+      "crop": [
+        4,
+        4,
+        826,
+        462
+      ],
+      "line_ru": "",
+      "speaker": null,
+      "motion_prompt": "The father takes a sip, left profile, eyes closed. Cut on the rim touching his lips.",
+      "in": 179,
+      "out": 201
+    },
+    {
+      "id": "END06",
+      "ref": "refs/home.png",
+      "crop": [
+        840,
+        4,
+        826,
+        462
+      ],
+      "line_ru": "",
+      "speaker": null,
+      "motion_prompt": "Same angle and hand, same sip, ordinary bedroom in evening light. Red cloak becomes red cotton shirt. Fade to black.",
+      "in": 201,
+      "out": 224
+    },
+    {
+      "id": "END07",
+      "ref": "refs/home.png",
+      "crop": [
+        4,
+        474,
+        826,
+        462
+      ],
+      "line_ru": "Наутро",
+      "speaker": "caption",
+      "motion_prompt": "Morning. Digital thermometer under the arm. Hold on 36.6 Celsius.",
+      "in": 224,
+      "out": 248
+    },
+    {
+      "id": "END08",
+      "ref": "refs/home.png",
+      "crop": [
+        840,
+        474,
+        826,
+        462
+      ],
+      "line_ru": "",
+      "speaker": null,
+      "motion_prompt": "Two shot. Son in navy, father in red, sharing a relieved smile. Hold for a separate end title.",
+      "in": 248,
+      "out": 320
+    }
+  ],
+  "title_card_ru": "Парацетамол — и ты здоров!"
+}
