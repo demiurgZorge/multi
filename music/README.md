@@ -1,0 +1,38 @@
+# Music — скрипты для фортепиано
+
+Python 3.10+. Из корня проекта в PowerShell
+
+```powershell
+cd music
+python -m pip install -r requirements.txt
+python play.py
+python play.py moonlight.json --bars 5-8 --solo melody --bpm 48
+python play.py moonlight.json --bars 1-9 --no-play
+```
+
+По умолчанию звучит первая часть сонаты № 14 Бетховена целиком.
+Сначала создаются MIDI и WAV в output, затем запускается WAV.
+Windows использует winsound, macOS — afplay, Linux — aplay или ffplay.
+Нужен только экспорт — добавьте --no-play. Синтез аддитивный, без сэмплов и педали.
+Для другого тембра откройте MIDI в секвенсоре. У каждого голоса свой MIDI-канал.
+
+## Как править ноты
+
+Скопируйте moonlight.json в variant.json и измените строки нужных тактов.
+Сравните версии командой python play.py variant.json --bars 4-9.
+Для каждой версии используйте отдельное имя файла, иначе экспорт перезапишется.
+
+- bpm задаёт четверти в минуту. voices задаёт имена голосов и их MIDI velocity (1–127).
+- Такт содержит 48 единиц, четверть — 12, триольная восьмая — 4.
+- Каждый голос начинает отсчёт с нуля в каждом такте. Пропущенный голос молчит, ранее взятые ноты продолжаются до конца своей длительности.
+- C4 — до первой октавы. G#3 и Ab3 равнозначны. Без длительности нота занимает 4 единицы.
+- C#2+G#2+C#3:48 — аккорд на целый такт. Ноты идут подряд, @36 переносит позицию на начало последней четверти. Можно вернуться назад для наложения голосов.
+- --bars задаёт включительный диапазон. Длинные ноты обрезаются на границах, звучащие на входе берутся заново.
+
+## Источник нот
+
+Ludwig van Beethoven, Op. 27 № 2, I. Adagio sostenuto. Berners, 1908, ред. A. Winterberger.
+[Mutopia Project, Stewart Holmes, 2007, № 276](https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/BeethovenLv/O27/moonlight/moonlight-lys/moonlight1-a4.ly).
+Нотные данные moonlight.json и их музыкальные экспорты — [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/).
+Преобразование из LilyPond в JSON по трём голосам, энгармонические замены,
+фиксированные громкости голосов и темп 54. Аппликатура и исполнительские пометки опущены.
