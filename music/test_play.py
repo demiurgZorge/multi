@@ -26,3 +26,27 @@ class ScoreTest(unittest.TestCase):
     def test_bad_pitch(self):
         with self.assertRaises(ValueError):
             pitch("H5")
+
+
+class VariantTest(unittest.TestCase):
+    def test_continuations(self):
+        def read(label):
+            path = DEFAULT.with_name(f"variant_{label}.json")
+            return json.loads(path.read_text(encoding="utf-8"))
+
+        def rhythm(score):
+            return sorted((a, b, c, v) for a, b, c, _, v in notes(score, 1, 8))
+
+        original = json.loads(DEFAULT.read_text(encoding="utf-8"))
+        for i in range(1, 6):
+            study = read(i)
+            for suffix in ("a", "b"):
+                with self.subTest(study=i, suffix=suffix):
+                    score = read(f"{i}{suffix}")
+                    self.assertEqual(len(score["bars"]), 8)
+                    self.assertEqual(score["bars"][:5], study["bars"])
+                    reference = original["bars"][:8]
+                    if suffix == "b":
+                        reference[-1] = dict(reference[1], bar=8)
+                        self.assertEqual(score["bars"][-1], reference[-1])
+                    self.assertEqual(rhythm(score), rhythm(dict(original, bars=reference)))
