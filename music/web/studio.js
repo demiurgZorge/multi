@@ -18,7 +18,7 @@ const tell = (s,error=false) => { $("msg").textContent=s; $("msg").classList.tog
 async function request(url, data) {
     const r = await fetch(url, data ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)} : {});
     if (!r.ok) throw Error((await r.json()).error || r.statusText);
-    return url==="/wav" ? r.blob() : r.json();
+    return (url==="/wav" || url==="/mp3") ? r.blob() : r.json();
 }
 async function catalog() {
     ({files, groups}=await request("/catalog"));
@@ -264,7 +264,7 @@ function editState() {
     $("restore").disabled=!e||!equivalent(e)||busy;
     $("undo").disabled=!undos.length||busy; $("redo").disabled=!redos.length||busy;
     $("dirty").textContent=dirty()?"Изменено нот: "+Object.keys(edits).length:"";
-    $("choice").disabled=$("save").disabled=$("wav").disabled=busy;
+    $("choice").disabled=$("save").disabled=$("wav").disabled=$("mp3").disabled=busy;
 }
 function time(t) {
     const s=Math.floor(t*rate);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
@@ -299,14 +299,14 @@ function applyPitch() {
     if(!m) return tell("Пример записи ноты: C#4 или Db4",true);
     change(selected,12*(+m[3]+1)+keys.indexOf(m[1].toUpperCase())+(m[2]==="#"?1:m[2]?-1:0));
 }
-async function output(wav) {
+async function output(format) {
     if(!id || busy || loading)return;
-    busy=true;editState(); tell(wav?"Создаю WAV…":"Сохраняю…");
+    busy=true;editState(); tell(format?"Создаю "+format.toUpperCase()+"…":"Сохраняю…");
     try {
-        const res=await request(wav?"/wav":"/save",{id,edits});
-        if(wav) {
+        const res=await request(format?"/"+format:"/save",{id,edits});
+        if(format) {
             const a=document.createElement("a");a.href=URL.createObjectURL(res);
-            a.download="variant_"+local(id)+".wav";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+            a.download="variant_"+local(id)+"."+format;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
             tell("Готово · "+a.download);
         } else {
             pause();await catalog();await openScore(res.id,pos,true);
@@ -329,7 +329,8 @@ $("restore").onclick=()=>change(selected,equivalent(selected)[3]);
 $("undo").onclick=()=>historyStep(true);
 $("redo").onclick=()=>historyStep(false);
 $("save").onclick=()=>output(false);
-$("wav").onclick=()=>output(true);
+$("wav").onclick=()=>output("wav");
+$("mp3").onclick=()=>output("mp3");
 window.onresize=()=>{if(variant)refresh();};
 window.onbeforeunload=e=>{if(dirty()){e.preventDefault();e.returnValue="";}};
 window.onkeydown=e=>{
