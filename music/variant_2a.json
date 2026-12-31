@@ -1,0 +1,55 @@
+{
+  "title": "Moonlight — 2. F#m/A – D/F# | C#7 | F#m | A: F#m/E | Dmaj7 – Bm | C#7 – F#m | after Beethoven, Mutopia #276, Stewart Holmes, CC BY-SA 2.5",
+  "bpm": 54,
+  "voices": {
+    "melody": 64,
+    "triplets": 39,
+    "bass": 46
+  },
+  "bars": [
+    {
+      "bar": 1,
+      "triplets": "G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4",
+      "bass": "C#2+C#3:48"
+    },
+    {
+      "bar": 2,
+      "triplets": "G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4",
+      "bass": "B1+B2:48"
+    },
+    {
+      "bar": 3,
+      "triplets": "A3 C#4 F#4 A3 C#4 F#4 A3 D4 F#4 A3 D4 F#4",
+      "bass": "A1+A2:24 F#1+F#2:24"
+    },
+    {
+      "bar": 4,
+      "triplets": "G#3 B3 E#4 A3 C#4 F#4 G#3 B3 F#4 G#3 B3 E#4",
+      "bass": "C#2+C#3:24 C#2+C#3:24"
+    },
+    {
+      "bar": 5,
+      "melody": "@36 A4:9 A4:3",
+      "triplets": "F#3 A3 C#4 A3 C#4 F#4 A3 C#4 F#4 A3 C#4 F#4",
+      "bass": "F#1+C#2+F#2:48"
+    },
+    {
+      "bar": 6,
+      "melody": "A4:36 A4:9 A4:3",
+      "triplets": "A3 C#4 F#4 A3 C#4 F#4 A3 C#4 F#4 A3 C#4 F#4",
+      "bass": "E2+C#3+E3:48"
+    },
+    {
+      "bar": 7,
+      "melody": "A4:24 B4:24",
+      "triplets": "A3 C#4 F#4 A3 C#4 F#4 B3 D4 F#4 B3 D4 F#4",
+      "bass": "D2+D3:24 B1+B2:24"
+    },
+    {
+      "bar": 8,
+      "melody": "G#4:24 A4:12 C#5:12",
+      "triplets": "G#3 B3 E#4 G#3 B3 E#4 A3 C#4 F#4 A3 C#4 F#4",
+      "bass": "C#2+C#3:24 F#1+F#2:24"
+    }
+  ]
+}

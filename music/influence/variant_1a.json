@@ -1,0 +1,406 @@
+{
+  "title": "Moonlight / II — 1. Am – D/F# | E7 | Am | A: Am/G | D/F# – Fmaj7 | E7 – Am | after Beethoven, Mutopia #276, Stewart Holmes, CC BY-SA 2.5",
+  "bpm": 54,
+  "voices": {
+    "melody": 64,
+    "triplets": 39,
+    "bass": 46
+  },
+  "bars": [
+    {
+      "bar": 1,
+      "triplets": "G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4",
+      "bass": "C#2+C#3:48"
+    },
+    {
+      "bar": 2,
+      "triplets": "G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4",
+      "bass": "B1+B2:48"
+    },
+    {
+      "bar": 3,
+      "triplets": "A3 C4 E4 A3 C4 E4 A3 D4 F#4 A3 D4 F#4",
+      "bass": "A1+A2:24 F#1+F#2:24"
+    },
+    {
+      "bar": 4,
+      "triplets": "G#3 D4 E4 A3 C4 E4 A3 B3 D4 G#3 B3 D4",
+      "bass": "E1+E2:24 E1+E2:24"
+    },
+    {
+      "bar": 5,
+      "melody": "@36 A4:9 A4:3",
+      "triplets": "E3 A3 C4 A3 C4 E4 A3 C4 E4 A3 C4 E4",
+      "bass": "A1+E2+A2:48"
+    },
+    {
+      "bar": 6,
+      "melody": "A4:36 A4:9 A4:3",
+      "triplets": "A3 C4 E4 A3 C4 E4 A3 C4 E4 A3 C4 E4",
+      "bass": "G1+E2+G2:48"
+    },
+    {
+      "bar": 7,
+      "melody": "A4:24 C5:24",
+      "triplets": "A3 D4 F#4 A3 D4 F#4 A3 C4 E4 A3 C4 E4",
+      "bass": "F#1+F#2:24 F1+F2:24"
+    },
+    {
+      "bar": 8,
+      "melody": "B4:24 A4:12 C5:12",
+      "triplets": "G#3 B3 D4 G#3 B3 D4 A3 C4 E4 A3 C4 E4",
+      "bass": "E1+E2:24 A1+A2:24"
+    },
+    {
+      "bar": 9,
+      "melody": "A4:12",
+      "triplets": "C4 E4 A4 C4 E4 A4 C4 E4 A4 C4 E4 A4",
+      "bass": "A2+A3:48"
+    },
+    {
+      "bar": 10,
+      "melody": "@36 C5:9 C5:3",
+      "triplets": "C4 E4 A4 C4 E4 A4 C4 E4 A4 C4 E4 A4",
+      "bass": "A2+A3:48"
+    },
+    {
+      "bar": 11,
+      "melody": "C5:36 C5:9 C5:3",
+      "triplets": "C4 E4 A#4 C4 E4 A#4 C4 E4 A#4 C4 E4 A#4",
+      "bass": "G2+G3:48"
+    },
+    {
+      "bar": 12,
+      "melody": "D#4:36 D4:12",
+      "triplets": "D#3 G#3 C4 D#3 G3 C4 D#3 A3 C4 D3 A3 C4",
+      "bass": "G#1+G#2:12 G1+G2:12 F#1+F#2:24"
+    },
+    {
+      "bar": 13,
+      "melody": "D4:24 D#4:12 C4:12",
+      "triplets": "D3 G3 A#3 D3 G3 A#3 D#3 G3 A3 C3 G3 A3",
+      "bass": "G1+G2:24 C2:12 D#2:12"
+    },
+    {
+      "bar": 14,
+      "melody": "D4:24 D4:24",
+      "triplets": "D3 G3 A#3 D3 G3 A#3 D3 F#3 A3 D3 F#3 A3",
+      "bass": "D2:24 D1+D2:24"
+    },
+    {
+      "bar": 15,
+      "melody": "G3:12 @36 G4:12",
+      "triplets": "G3 A#3 D4 G3 A#3 D4 G3 A#3 D4 G3 A#3 D4",
+      "bass": "G1+G2:60"
+    },
+    {
+      "bar": 16,
+      "melody": "G4:36 G4:12",
+      "triplets": "G3 C4 E4 G3 C4 E4 G3 A#3 D4 G3 A#3 D4",
+      "bass": "@12 E2+E3:12 D#2+D#3:12 D#2+D#3:12"
+    },
+    {
+      "bar": 17,
+      "melody": "G4:36 G4:12",
+      "triplets": "G3 A#3 D4 G3 A#3 D4 G3 A#3 D4 G3 A#3 D4",
+      "bass": "G1+G2:60"
+    },
+    {
+      "bar": 18,
+      "melody": "A4:36 G4:12",
+      "triplets": "F#3 A3 C4 F#3 A3 C4 G3 A#3 D4 G3 A#3 D4",
+      "bass": "@12 D2+D3:12 G1+G2:12 G1+G2:12"
+    },
+    {
+      "bar": 19,
+      "melody": "G4:24 G4:24",
+      "triplets": "G3 B3 D4 G3 B3 D4 G3 A#3 C#4 G3 A#3 C#4",
+      "bass": "G1+G2:24 E1+E2:24"
+    },
+    {
+      "bar": 20,
+      "melody": "G4:24 F4:24",
+      "triplets": "G3 A3 E4 G3 A3 E4 F3 A3 D4 F3 A3 D4",
+      "bass": "C#1+C#2:24 D1+D2:24"
+    },
+    {
+      "bar": 21,
+      "melody": "D#4:24 D4:24",
+      "triplets": "D#3 G3 A#3 D#3 G3 A#3 D3 F3 B3 D3 F3 B3",
+      "bass": "G1+G2:24 G#1+G#2:24"
+    },
+    {
+      "bar": 22,
+      "melody": "A3:24 A3:12 A3:12",
+      "triplets": "A2 D3 F3 A2 D3 F3 A2 D3 E3 A2 C#3 E3",
+      "bass": "A1:24 A1:24"
+    },
+    {
+      "bar": 23,
+      "melody": "D3:12 @36 D5:9 D5:3",
+      "triplets": "A3 D4 F4 D4 F4 A4 D4 F4 A4 D4 F4 A4",
+      "bass": "D2+A2+D3:48"
+    },
+    {
+      "bar": 24,
+      "melody": "D5:36 D5:9 D5:3",
+      "triplets": "D4 F4 A4 D4 F4 A4 D4 F4 A4 D4 F4 A4",
+      "bass": "C2+A2+C3:48"
+    },
+    {
+      "bar": 25,
+      "melody": "D5:24 F5:12 E5:12",
+      "triplets": "D4 G4 B4 D4 G4 B4 D4 F4 A4 C#4 E4 G4",
+      "bass": "B1+B2:24 A#1+A#2:12 A1+A2:12"
+    },
+    {
+      "bar": 26,
+      "melody": "B4:36 B4:12",
+      "triplets": "B3 D4 E4 B3 D4 E4 B3 D4 E4 B3 D4 E4",
+      "bass": "G#1+E2+G#2:36 G#1+E2+G#2:12"
+    },
+    {
+      "bar": 27,
+      "melody": "C5:24 B4:12 A4:12",
+      "triplets": "C4 E4 A4 C4 E4 A4 B3 D4 F4 A3 C4 F#4",
+      "bass": "A1+E2+A2:24 D1+D2:12 D#1+D#2:12"
+    },
+    {
+      "bar": 28,
+      "melody": "@12 E4:12 F4:12 D4:12",
+      "triplets": "G#4 G#3 B3 E4 G#3 B3 F4 G#3 B3 D4 G#3 B3",
+      "bass": "E1+E2:48"
+    },
+    {
+      "bar": 29,
+      "melody": "@12 E3:12 F3:12 D3:12",
+      "triplets": "@4 G#3 B3 E3 G#3 B3 F3 G#3 B3 D3 G#3 B3",
+      "bass": "E1+E2:48"
+    },
+    {
+      "bar": 30,
+      "melody": "@12 A4:12 C5:12 A4:12",
+      "triplets": "C3 C4 E4 A4 C4 E4 C5 C4 E4 A4 C4 E4",
+      "bass": "E1+E2:48"
+    },
+    {
+      "bar": 31,
+      "melody": "@12 A3:12 C4:12 A3:12",
+      "triplets": "@4 C3 E3 A3 C3 E3 C4 C3 E3 A3 C3 E3",
+      "bass": "E1+E2:48"
+    },
+    {
+      "bar": 32,
+      "triplets": "B2 F3 D3 G#3 F3 B3 G#3 D4 B3 F4 D4 G#4",
+      "bass": "E1+E2:48"
+    },
+    {
+      "bar": 33,
+      "triplets": "C3 A3 E3 C4 A3 E4 C4 A4 E4 C5 A4 E4",
+      "bass": "E1+E2:48"
+    },
+    {
+      "bar": 34,
+      "triplets": "A3 D#4 C4 F#4 D#4 A4 F#4 C5 A4 D#5 C5 F#5",
+      "bass": "E1+E2:48"
+    },
+    {
+      "bar": 35,
+      "triplets": "D4 G#4 F4 B4 G#4 D5 B4 F5 D5 G#5 F5 B5",
+      "bass": "E1+E2:144"
+    },
+    {
+      "bar": 36,
+      "triplets": "G#5 D5 F5 B4 D5 G#4 B4 F4 G#4 D4 F4 B3"
+    },
+    {
+      "bar": 37,
+      "melody": "@24 F3 B2:8 A2:12",
+      "triplets": "D4 G#3 B3 F3 G#3 D3 F3 B2 D3 A2 D3 F3"
+    },
+    {
+      "bar": 38,
+      "melody": "G#2:24 B2:12 A2:12",
+      "triplets": "G#2 D3 E3 F3 E3 D3 B2 D3 F3 A2 D3 F3",
+      "bass": "E1+E2:48"
+    },
+    {
+      "bar": 39,
+      "melody": "G#2:24 A#2:12 A2:12",
+      "triplets": "G#2 D3 E3 F3 E3 D3 A#2 D3 F3 A2 D3 F3",
+      "bass": "E1+E2:48"
+    },
+    {
+      "bar": 40,
+      "melody": "G#2:24",
+      "triplets": "G#2 D3 E3 F3 E3 D3 A2 C3 A3 A2 C3 A3",
+      "bass": "E1+E2:24 F1+F2:24"
+    },
+    {
+      "bar": 41,
+      "triplets": "B2 F3 A3 B2 F3 A3 B2 E3 G#3 B2 D3 G#3",
+      "bass": "D1+D2:24 E1+E2:24"
+    },
+    {
+      "bar": 42,
+      "melody": "@36 A4:9 A4:3",
+      "triplets": "E3 A3 C4 A3 C4 E4 A3 C4 E4 A3 C4 E4",
+      "bass": "A1+E2+A2:48"
+    },
+    {
+      "bar": 43,
+      "melody": "A4:36 A4:9 A4:3",
+      "triplets": "A3 C4 E4 A3 C4 E4 A3 C4 E4 A3 C4 E4",
+      "bass": "G1+E2+G2:48"
+    },
+    {
+      "bar": 44,
+      "melody": "A4:24 C5:24",
+      "triplets": "A3 D4 F#4 A3 D4 F#4 A3 C4 E4 A3 C4 E4",
+      "bass": "F#1+F#2:24 F1+F2:24"
+    },
+    {
+      "bar": 45,
+      "melody": "B4:24 A4:12 C5:12",
+      "triplets": "G#3 B3 D4 G#3 B3 D4 A3 C4 E4 A3 C4 E4",
+      "bass": "E1+E2:24 A1+A2:24"
+    },
+    {
+      "bar": 46,
+      "melody": "C4:12 @36 G4:9 G4:3",
+      "triplets": "E3 G3 C4 G3 C4 E4 G3 C4 E4 G3 C4 E4",
+      "bass": "C2+C3:48"
+    },
+    {
+      "bar": 47,
+      "melody": "G4:36 G4:9 G4:3",
+      "triplets": "G3 D4 F4 G3 D4 F4 G3 D4 F4 G3 D4 F4",
+      "bass": "B1+B2:48"
+    },
+    {
+      "bar": 48,
+      "melody": "G4:24 G#4:12 A4:12",
+      "triplets": "G3 C4 E4 G3 C4 E4 G#3 D4 E4 A3 C4 E4",
+      "bass": "C2+C3:24 B1+B2:12 A1+A2:12"
+    },
+    {
+      "bar": 49,
+      "melody": "B4:24 C5:24",
+      "triplets": "B3 D4 E4 B3 D4 E4 C4 E4 A4 C4 E4 A4",
+      "bass": "G#1+E2+G#2:24 A1+E2+A2:24"
+    },
+    {
+      "bar": 50,
+      "melody": "A#4:24 G#4:24",
+      "triplets": "A#3 D4 F4 A#3 D4 F4 G#3 D4 E4 G#3 D4 E4",
+      "bass": "D1+D2:24 E1+E2:24"
+    },
+    {
+      "bar": 51,
+      "melody": "A4:36 A4:12",
+      "triplets": "A3 C4 E4 A3 C4 E4 A3 C4 E4 A3 C4 E4",
+      "bass": "A1+A2:60"
+    },
+    {
+      "bar": 52,
+      "melody": "A4:36 A4:12",
+      "triplets": "A3 D4 F#4 A3 D4 F#4 A3 C4 E4 A3 C4 E4",
+      "bass": "@12 F#1+F#2:12 F1+F2:12 F1+F2:12"
+    },
+    {
+      "bar": 53,
+      "melody": "A4:36 A4:12",
+      "triplets": "A3 C4 E4 A3 C4 E4 A3 C4 E4 A3 C4 E4",
+      "bass": "A1+A2:60"
+    },
+    {
+      "bar": 54,
+      "melody": "B4:36 A4:12",
+      "triplets": "G#3 B3 D4 G#3 B3 D4 A3 C4 E4 A3 C4 E4",
+      "bass": "@12 E2+E3:12 A1+A2:12 A1+A2:12"
+    },
+    {
+      "bar": 55,
+      "melody": "A4:24 A4:24",
+      "triplets": "A3 C#4 E4 A3 C#4 E4 A3 D4 F4 A3 D4 F4",
+      "bass": "A1+A2:24 D1+D2:24"
+    },
+    {
+      "bar": 56,
+      "melody": "G4:36 G4:12",
+      "triplets": "G3 D4 F4 G3 D4 F4 G3 D4 F4 G3 C4 E4",
+      "bass": "B1+B2:36 C2+C3:12"
+    },
+    {
+      "bar": 57,
+      "melody": "A4:12 A4:12 C5:12 C5:12",
+      "triplets": "A3 D4 F#4 A3 D4 F#4 A3 C4 E4 A3 C4 E4",
+      "bass": "F#1+F#2:12 F#1+F#2:12 F1+F2:12 F1+F2:12"
+    },
+    {
+      "bar": 58,
+      "melody": "B4:24 A4:12 C5:12",
+      "triplets": "G#3 B3 D4 G#3 B3 D4 A3 C4 E4 A3 C4 E4",
+      "bass": "E1+E2:24 A1+A2:12 A1+A2:12"
+    },
+    {
+      "bar": 59,
+      "melody": "E4:24 E4:24",
+      "triplets": "E3 A3 C4 E3 A3 C4 D3 G#3 B3 D3 G#3 B3",
+      "bass": "E1+E2:24 E1+E2:24"
+    },
+    {
+      "bar": 60,
+      "melody": "A3:12",
+      "triplets": "E3 A3 C4 A3 C4 E4 A3 C4 E4 A3 C4 E4",
+      "bass": "A2:36 @0 A1:48 @36 A2:9 A2:3"
+    },
+    {
+      "bar": 61,
+      "triplets": "A3 C4 E4 A3 C4 E4 A3 C4 E4 A3 C4 E4",
+      "bass": "A2:36 @0 G1:48 @36 A2:9 A2:3"
+    },
+    {
+      "bar": 62,
+      "triplets": "E3 C4 A3 E4 C4 A4 E4 C5 A4 E5 C5 A4",
+      "bass": "E2:36 @0 A1:48 @36 E2:9 E2:3"
+    },
+    {
+      "bar": 63,
+      "melody": "@36 G#3:12",
+      "triplets": "G#4 B4 F4 G#4 D4 F4 B3 D4 F3:8 E3 D3",
+      "bass": "E2:36 @0 E1:48 @36 E2:9 E2:3"
+    },
+    {
+      "bar": 64,
+      "triplets": "C3+A3 C4 A3 E4 C4 A4 E4 C5 A4 E5 C5 A4",
+      "bass": "E2:36 @0 A1:48 @36 E2:9 E2:3"
+    },
+    {
+      "bar": 65,
+      "melody": "@36 G#3:12",
+      "triplets": "G#4 B4 F4 G#4 D4 F4 B3 D4 F3:8 E3 D3",
+      "bass": "E2:36 @0 E1:48 @36 E2:9 E2:3"
+    },
+    {
+      "bar": 66,
+      "triplets": "C3+A3 E3 A3 C4 A3 E3 @28 C3 E3 A3 E3 C3",
+      "bass": "E2:24 @0 A1:96 @24 A2:24"
+    },
+    {
+      "bar": 67,
+      "triplets": "@4 A2 C3 E3 C3 A2",
+      "bass": "E2:24 E2 A2 E2 C2 E2 C2"
+    },
+    {
+      "bar": 68,
+      "melody": "@24 C3+E3+A3:24",
+      "bass": "A1:24 A1+E2+A2:24"
+    },
+    {
+      "bar": 69,
+      "melody": "C3+E3+A3:48",
+      "bass": "A1+E2+A2:48"
+    }
+  ]
+}
