@@ -57,3 +57,8 @@ python compare.py 5b --solo bass --bpm 48
 Флаг --full выбирает первый полный опыт, --short — восемь тактов.
 Номера 1–5 запускают первые пять тактов. Остановка — Ctrl+C или Esc в Windows.
 Результат сохраняется в output/compare. Для одного экспорта добавьте --no-play.
+
+## Опыт III — минор и джазовая гармония
+
+[Десять полных версий 1C–5D](minor/README.md) запускаются без дополнительных флагов.
+Например, `python play_variant.py 3c` или `python compare.py 3d --bars 1-12`.

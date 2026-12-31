@@ -31,7 +31,7 @@ def compare(original, variant, first, last, bpm, solo, mono, path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("variant", type=str.lower,
-                        choices=[f"{n}{s}" for n in range(1,6) for s in ("","a","b")])
+                        choices=[f"{n}{s}" for n in range(1,6) for s in ("","a","b","c","d")])
     versions = parser.add_mutually_exclusive_group()
     for flag in ("full","influence","short"):
         versions.add_argument("--"+flag, dest="version", action="store_const", const=flag)
@@ -43,6 +43,10 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, default=Path("output/compare"))
     args = parser.parse_args(argv)
     version = args.version or ("short" if len(args.variant)==1 else "influence")
+    if args.variant.endswith(("c","d")):
+        if args.version:
+            parser.error("C/D already contain all 69 bars. Use --bars for an excerpt.")
+        version = "minor"
     if version != "short" and len(args.variant)==1:
         parser.error("Choose a branch such as 1a or 1b")
     directory = DEFAULT.parent if version == "short" else DEFAULT.parent/version
