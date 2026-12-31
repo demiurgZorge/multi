@@ -50,3 +50,30 @@ class VariantTest(unittest.TestCase):
                         reference[-1] = dict(reference[1], bar=8)
                         self.assertEqual(score["bars"][-1], reference[-1])
                     self.assertEqual(rhythm(score), rhythm(dict(original, bars=reference)))
+
+
+class FullScoreTest(unittest.TestCase):
+    def test_full_scores(self):
+        from extend import FULL, LABELS, build, read
+        original = read(DEFAULT)
+        for label in LABELS:
+            with self.subTest(label=label):
+                filename = f"variant_{label}.json"
+                study = read(DEFAULT.with_name(filename))
+                score = read(FULL / filename)
+                bars = score["bars"]
+                self.assertEqual(len(bars), 69)
+                self.assertEqual(bars[:8], study["bars"])
+                self.assertEqual(score, build(original, study, label))
+                for i in range(4):
+                    self.assertEqual(bars[41+i], dict(bars[4+i], bar=42+i))
+                edits = {i for i in range(9, 70) if bars[i-1] != original["bars"][i-1]}
+                self.assertEqual(edits, {41, 42, 43, 44, 45} |
+                                 ({9, 46} if label in ("4a", "5a") else set()))
+                def rhythm(s):
+                    return sorted((a, b, c, v) for a, b, c, _, v in notes(s, 1, 69))
+                reference = dict(original, bars=study["bars"] + original["bars"][8:])
+                if label.endswith("b"):
+                    reference["bars"][44] = dict(study["bars"][7], bar=45)
+                self.assertEqual(rhythm(score), rhythm(reference))
+                self.assertEqual(max(end for _, end, *_ in rhythm(score)), 69*48)
