@@ -83,11 +83,13 @@ def midi(events, length, bpm, path):
     file.save(path)
 
 
-def render(events, length, bpm, path):
+def synthesize(events, length, bpm, cache=None):
+    """Return unnormalized mono samples. Cache may be shared between scores."""
     samples = RATE * 60 / (QUARTER * bpm)
     release = int(0.65 * RATE)
     mix = np.zeros(round(length * samples) + release, dtype=np.float32)
-    cache = {}
+    if cache is None:
+        cache = {}
     for start, end, _, key, velocity in events:
         size = round((end-start) * samples)
         if (key, size) not in cache:
@@ -104,6 +106,11 @@ def render(events, length, bpm, path):
             cache[key, size] = tone.astype(np.float32)
         offset = int(start * samples)
         mix[offset:offset+size+release] += cache[key, size] * (velocity/127)
+    return mix
+
+
+def render(events, length, bpm, path):
+    mix = synthesize(events, length, bpm)
     peak = max(float(mix.max()), -float(mix.min()), .001)
     with wave.open(str(path), "wb") as out:
         out.setparams((1, 2, RATE, 0, "NONE", "NONE"))
