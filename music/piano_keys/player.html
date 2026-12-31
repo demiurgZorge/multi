@@ -15,7 +15,7 @@ input{accent-color:var(--accent);vertical-align:middle}input[type=number]{width:
 canvas{display:block;width:100%;height:clamp(205px,34vh,340px);background:#101620;border-radius:9px;margin-top:12px}
 .voice{border-top:1px solid #303c50;padding:8px 0}.voice:last-child{padding-bottom:0}
 .voice strong{width:145px;overflow-wrap:anywhere}.voice strong:before{content:'';display:inline-block;width:11px;height:11px;background:var(--c);border-radius:50%;margin-right:9px}
-.voice small{min-width:55px}.voice select{width:168px}.voice input[type=range]{flex:1;max-width:300px}
+.voice small{min-width:55px}.voice select{width:224px}.voice input[type=range]{flex:1;max-width:300px}
 .grow{flex:1}.muted{opacity:.6}#error{color:#ffab99}#filename,#info{overflow-wrap:anywhere}
 #mixhead{margin-bottom:12px}footer{line-height:1.7}label{white-space:nowrap}#played{margin-top:8px;min-height:21px;font:14px monospace}
 @media(max-width:680px){main{padding:10px}section{padding:10px}.row,.voice{gap:7px}.voice strong{width:118px}}
@@ -46,12 +46,53 @@ canvas{display:block;width:100%;height:clamp(205px,34vh,340px);background:#10162
 'use strict';
 const $=id=>document.getElementById(id);
 const palette={green:['Зелёный','#94dc63'],yellow:['Жёлтый','#f4d259'],red:['Красный','#ff796f'],blue:['Синий','#71adff'],purple:['Фиолетовый','#c89af8'],orange:['Оранжевый','#ffa84f'],cyan:['Бирюзовый','#56e4da'],pink:['Розовый','#ff91c7']};
-const instruments={'Фортепиано':[1,.48,.23,.11,.05,.04,.02],'Электропиано':[1,.13,.36,.02,.08],'Орган':[1,.6,.1,.35,.04,.02,0,.1],'Флейта':[1,.07,.03],'Струны':[1,.55,.38,.23,.2,.15,.12,.1,.1,.08,.06]};
+// Harmonics, attack (s), decay time constant (s), sustain floor,
+// release (s), level, optional low-pass sweep [initial, final, seconds] in harmonics.
+const groups=[
+ ['Основные',[
+  ['Фортепиано',[1,.48,.23,.11,.05,.04,.02],.005,1.35,.07,.024,.115],
+  ['Электропиано',[1,.13,.36,.02,.08],.005,1.35,.07,.024,.115],
+  ['Орган',[1,.6,.1,.35,.04,.02,0,.1],.005,0,1,.024,.115],
+  ['Флейта',[1,.07,.03],.005,0,1,.024,.115],
+  ['Струны',[1,.55,.38,.23,.2,.15,.12,.1,.1,.08,.06],.06,0,1,.024,.115]
+ ]],
+ ['Бас-гитары',[
+  ['Бас · пальцы',[1,.67,.42,.31,.2,.15,.1,.09,.07],.008,1.65,.22,.07,.155,[11,3,.13]],
+  ['Бас · медиатор',[1,.58,.58,.2,.33,.14,.22,.09,.17,.08,.14,.08,.11,.07,.08],.002,1.15,.14,.046,.15,[18,5,.08]],
+  ['Бас · слэп',[1,.25,.47,.34,.12,.22,.38,.27,.12,.28,.16,.21,.11,.13,.2,.12,.1,.14],.0015,.54,.09,.035,.17,[22,2.8,.045]],
+  ['Бас · глушёный',[1,.78,.46,.16,.12,.11],.004,.17,.012,.032,.17,[7,1.65,.055]],
+  ['Бас · безладовый',[1,.94,.27,.21,.12,.05],.04,2.6,.36,.1,.145,[2,6,.19]]
+ ]],
+ ['Низкий регистр · акустика',[
+  ['Контрабас · щипок',[.82,1,.66,.37,.43,.25,.13,.1,.09,.1,.05],.012,.83,.06,.12,.17,[12,3.6,.09]],
+  ['Контрабас · смычок',[.88,1,.72,.55,.28,.35,.12,.19,.13,.12,.1,.06],.115,0,1,.16,.135,[2,9,.15]],
+  ['Туба',[1,.85,.48,.34,.21,.1,.06],.052,0,1,.095,.14,[2,5,.07]],
+  ['Орган · педаль',[1,.39,.08,.28,0,.04,0,.08],.031,0,1,.13,.14]
+ ]],
+ ['Синтезаторные басы',[
+  ['Саб-бас',[1,.12,.035],.016,0,1,.085,.115],
+  ['Синт-бас · пила',Array.from({length:24},(_,i)=>1/(i+1)),.004,.42,.66,.06,.14,[19,3.2,.11]],
+  ['Синт-бас · пульс',[1,0,.48,0,.31,0,.22,0,.17,0,.14,0,.1],.005,.34,.47,.047,.12,[14,4,.16]]
+ ]],
+ ['Дополнительные',[
+  ['Виолончель',[1,.84,.68,.48,.43,.31,.24,.15,.12,.09,.07],.07,0,1,.125,.13,[3,10,.14]],
+  ['Гитара · нейлон',[1,.58,.16,.37,.08,.14,.09,.05],.006,.84,.025,.11,.135,[10,3.5,.11]],
+  ['Гитара · сталь',[1,.52,.44,.19,.29,.24,.17,.16,.09,.16,.09,.12],.003,1.42,.045,.09,.125,[14,5,.22]],
+  ['Клавесин',[1,.64,.14,.57,.43,.12,.35,.28,.09,.25,.22,.08,.17],.002,.64,.04,.04,.12],
+  ['Маримба',[1,.025,.02,.56,.01,0,.015,0,0,.19],.003,.34,.005,.13,.12,[13,2,.085]],
+  ['Кларнет',[1,.04,.61,.03,.25,.04,.18,.02,.08],.034,0,1,.064,.105],
+  ['Валторна',[.73,1,.72,.51,.32,.18,.11,.08],.08,0,1,.11,.12,[2,7,.12]],
+  ['Мягкий пэд',[1,.34,.24,.11,.05,.04,.04],.24,0,1,.38,.102]
+ ]]
+];
 const ac=new AudioContext(),bus=ac.createGain(),limiter=ac.createDynamicsCompressor();
 bus.connect(limiter).connect(ac.destination);
-const waves=Object.values(instruments).map(a=>ac.createPeriodicWave(new Float32Array(a.length+1),new Float32Array([0,...a])));
+const instruments=groups.flatMap(([,rows])=>rows.map(([name,h,attack,decay,floor,release,level,sweep])=>({
+ name,attack,decay,floor,release,level,sweep,
+ wave:ac.createPeriodicWave(new Float32Array(h.length+1),new Float32Array([0,...h]))
+})));
 let editing=false;
-let notes=[],tracks=new Map(),running=false,base=0,anchor=0,duration=0,index=0,rate=1,skip=0,active=new Set(),audio=null,refURL='',path='',keys=[],last=-1;
+let notes=[],tracks=new Map(),running=false,base=0,anchor=0,duration=0,index=0,rate=1,skip=0,active=new Map(),audio=null,refURL='',path='',keys=[],last=-1;
 const time=()=>running?Math.min(duration,base+1000*(ac.currentTime-anchor)*rate):base;
 function stamp(ms){
  const t=Math.round(ms),p=n=>String(n).padStart(2,'0');
@@ -96,11 +137,15 @@ function mixUI(){
   const [name,count,label,solo,inst,vol,out]=el.children;
   name.textContent=t.name;count.textContent=t.count;
   const enabled=label.firstChild;
-  for(const k of Object.keys(instruments))inst.add(new Option(k));
+  for(const [title,rows] of groups){
+   const group=document.createElement('optgroup');group.label=title;
+   for(const [k] of rows)group.append(new Option(k));
+   inst.append(group);
+  }
   inst.selectedIndex=t.inst;vol.value=t.vol*100;vol.setAttribute('aria-label',t.name);inst.setAttribute('aria-label','Тембр — '+t.name);
   enabled.onchange=()=>{t.enabled=enabled.checked;if(!t.enabled)t.solo=false;mix()};
   solo.onclick=()=>{t.solo=!t.solo;if(t.solo)t.enabled=true;mix()};
-  inst.onchange=()=>{t.inst=inst.selectedIndex;reschedule()};
+  inst.onchange=()=>changeInstrument(t,inst.selectedIndex);
   vol.oninput=()=>{t.vol=vol.value/100;mix()};
   t.ui={el,enabled,solo,out};$('voices').append(el);
  }
@@ -119,25 +164,53 @@ function mix(){
  last=-1;
 }
 function silence(){
- for(const o of active){o.disconnect();o.stop()}
+ for(const o of active.keys()){o.disconnect();o.stop()}
  active.clear();
 }
 function halt(){
  base=time();running=false;silence();audio?.pause();$('play').textContent='▶ Играть';
 }
 function tone(e,now){
- const t=tracks.get(e.v),o=ac.createOscillator(),g=ac.createGain();
- const a=now+Math.max(0,(e.a-base)/1000/rate),b=now+(e.b-base)/1000/rate;
+ const t=tracks.get(e.v),p=instruments[t.inst];
+ const start=now+(e.a-base)/1000/rate;
+ const a=Math.max(ac.currentTime,start),b=now+(e.b-base)/1000/rate;
  if(b<=a)return;
- o.frequency.value=440*2**((e.n-69)/12);o.setPeriodicWave(waves[t.inst]);
- const peak=.115,attack=Math.min(t.inst===4?.06:.005,(b-a)/3);
- g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(peak,a+attack);
- if(t.inst<2)g.gain.exponentialRampToValueAtTime(peak*Math.max(.07,Math.exp(-(b-a)/1.35)),b);
- else g.gain.setValueAtTime(peak,b);
- g.gain.linearRampToValueAtTime(0,b+.024);
- o.connect(g).connect(t.g);active.add(o);
- o.onended=()=>{active.delete(o);o.disconnect();g.disconnect()};
- o.start(a);o.stop(b+.025);
+ const o=ac.createOscillator(),g=ac.createGain(),freq=440*2**((e.n-69)/12);
+ o.frequency.value=freq;o.setPeriodicWave(p.wave);
+ // A seek or a live instrument change can land halfway through a note.
+ const age=a-start,attack=Math.min(Math.max(.004,p.attack-age),(b-a)/3);
+ const levelAt=seconds=>p.level*(p.decay?Math.max(p.floor,Math.exp(-seconds/p.decay)):1);
+ g.gain.setValueAtTime(0,a);
+ g.gain.linearRampToValueAtTime(levelAt(age),a+attack);
+ if(p.decay){
+  const end=Math.min(b,a+Math.max(attack,-p.decay*Math.log(p.floor)-age));
+  g.gain.exponentialRampToValueAtTime(levelAt(end-start),end);
+ }
+ g.gain.setValueAtTime(levelAt(b-start),b);
+ g.gain.linearRampToValueAtTime(0,b+p.release);
+ let filter;
+ if(p.sweep){
+  const [from,to,tau]=p.sweep;
+  filter=ac.createBiquadFilter();filter.type='lowpass';filter.Q.value=-3;
+  const cutoff=x=>Math.min(ac.sampleRate*.46,Math.max(35,freq*x));
+  filter.frequency.setValueAtTime(cutoff(to+(from-to)*Math.exp(-age/tau)),a);
+  filter.frequency.setTargetAtTime(cutoff(to),a,tau);
+  o.connect(filter).connect(g);
+ }else o.connect(g);
+ g.connect(t.g);active.set(o,t);
+ o.onended=()=>{active.delete(o);o.disconnect();filter?.disconnect();g.disconnect()};
+ o.start(a);o.stop(b+p.release+.002);
+}
+function changeInstrument(t,id){
+ t.inst=id;
+ if(!running)return;
+ // Replace only this voice, including its already scheduled future notes.
+ for(const [o,owner] of active)if(owner===t){o.disconnect();o.stop();active.delete(o)}
+ const ms=time();
+ for(let i=0;i<index;i++){
+  const e=notes[i];
+  if(e.b>ms&&tracks.get(e.v)===t)tone(e,anchor);
+ }
 }
 function schedule(){
  if(!running)return;
