@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import wave
 
 import mido
@@ -111,8 +112,22 @@ def render(events, length, bpm, path):
 
 def play(path):
     if sys.platform == "win32":
+        import msvcrt
         import winsound
-        winsound.PlaySound(str(path), winsound.SND_FILENAME)
+
+        with wave.open(str(path), "rb") as wav:
+            duration = wav.getnframes() / wav.getframerate()
+        print("Stop: Esc or Ctrl+C", flush=True)
+        try:
+            winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_ASYNC)
+            end = time.monotonic() + duration + 0.1
+            while time.monotonic() < end:
+                if sys.stdin.isatty() and msvcrt.kbhit() and msvcrt.getwch() == "\x1b":
+                    print("Stopped.")
+                    break
+                time.sleep(0.04)
+        finally:
+            winsound.PlaySound(None, 0)
     elif shutil.which("afplay"):
         subprocess.run(["afplay", path], check=True)
     elif shutil.which("aplay"):
@@ -123,7 +138,7 @@ def play(path):
         print(f"Open {path} in your audio player.")
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("script", nargs="?", type=Path, default=DEFAULT)
     parser.add_argument("--bars", metavar="FIRST-LAST")
@@ -131,7 +146,7 @@ def main():
     parser.add_argument("--bpm", type=int)
     parser.add_argument("--out", type=Path, default=Path("output"))
     parser.add_argument("--no-play", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         score = json.loads(args.script.read_text(encoding="utf-8"))
         first, last = map(int, args.bars.split("-")) if args.bars else (1, len(score["bars"]))
@@ -147,7 +162,11 @@ def main():
         render(events, length, bpm, audio)
         print(f"{len(events)} notes: {audio} + MIDI")
         if not args.no_play:
+            if sys.platform != "win32":
+                print("Stop: Ctrl+C", flush=True)
             play(audio)
+    except KeyboardInterrupt:
+        print("\nStopped.")
     except (ValueError, KeyError, OSError, TypeError) as exc:
         parser.error(str(exc))
 

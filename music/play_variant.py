@@ -1,7 +1,7 @@
 """Play a study: 1 (original study), 1a (development), 1b (return), through 5b."""
 import argparse
 from pathlib import Path
-import subprocess
+from play import main as run_player
 import sys
 
 
@@ -20,14 +20,14 @@ def main():
         if len(args.number) == 1:
             parser.error("This version requires a branch, e.g. 1a or 1b")
         score = root / ("influence" if args.influence else "full") / score.name
-    command = [sys.executable, str(root / "play.py"), str(score)]
+    command = [str(score)]
     if args.influence:
         command.extend(["--out", "output/influence"])
     if args.bars:
         command.extend(["--bars", args.bars])
     if args.no_play:
         command.append("--no-play")
-    return subprocess.call(command)
+    return run_player(command)
 
 
 if __name__ == "__main__":
