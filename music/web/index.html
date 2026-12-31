@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лунная соната · Студия вариаций</title>
+<link rel="stylesheet" href="/studio.css">
+<body><main>
+<header><div class="logo">☾</div><div><h1>Лунная соната</h1><small>Бетховен · Op. 27 № 2 · I. Adagio sostenuto</small></div>
+<div class="gap"></div><label class="picker"><span id="choiceText">Вариация</span> ▾<select id="choice" aria-label="Вариация"></select></label><button id="save">Сохранить копию</button><button id="wav" class="accent">↓ WAV</button></header>
+<section class="transport">
+<button id="start" title="В начало">|◀</button><button id="prev" title="Предыдущий такт">‹</button>
+<button id="play" class="accent">▶ Играть</button><button id="next" title="Следующий такт">›</button>
+<div id="clock"></div><div class="gap"></div>
+<div class="modes"><button data-mode="0">Оригинал</button><button data-mode="1" class="on">Вариация</button><button data-mode="2" title="Оригинал слева, вариация справа">Стерео</button><button data-mode="3">Вместе</button></div>
+<button id="loop" title="Повторять текущий такт">↻ Такт</button>
+</section>
+<section><div class="row"><h2>Карта изменений</h2><small id="barno"></small><div class="gap"></div><div class="legend"><i></i>Совпадение<i class="s1"></i>Перенос<i class="s2"></i>Интервалы<i class="s3"></i>Голоса</div></div>
+<div id="map"></div>
+</section>
+<section><div class="row"><h2 id="now"></h2><small>Щёлкните по ноте вариации для правки</small><div class="gap"></div><span id="dirty"></span></div>
+<div id="lanes"></div>
+<div class="row editor"><strong id="selected">Нота не выбрана</strong>
+<button id="down" title="На полтона ниже">−</button><input id="pitch" aria-label="Высота ноты" placeholder="C#4" maxlength="5"><button id="up" title="На полтона выше">+</button>
+<button id="apply">Применить</button><button id="restore">Как в оригинале</button><div class="gap"></div><button id="undo">↶ Отменить</button><button id="redo">↷ Вернуть</button></div></section>
+<footer><span id="msg" role="status">Загрузка партитур…</span><span>Пробел — играть / пауза · ← → такты · ↑ ↓ полутон · Esc — пауза</span></footer>
+</main><script src="/studio.js"></script></body></html>
